@@ -89,7 +89,7 @@ body{padding-bottom:130px}
 'use strict';
 /* CoopVault v13 · Stage 1 — rules, roles, access, footprints, two-step login.
    Browser-only trial: data lives in THIS browser. Use test data only. */
-const BUILD='v13.33 · Administrator independent, committee seats by the Executive, feedback in every window · 6 Dec 2026', KEY='coopvault_v13';
+const BUILD='v13.34 · Shared database for the trial (Supabase) with access code and live sync · 12 Dec 2026', KEY='coopvault_v13';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;
@@ -307,7 +307,7 @@ const rulesTable=()=>`<div class="tw"><table><tr><th>Rule</th><th>Value now</th>
 
 function setupHTML(){return `<div class="login"><div class="card"><h1>Set up your SACCO</h1>
 <p class="muted">This is the first run. The app starts empty: no members and no sample data. You are creating the first Administrator, who then creates the office-bearers.</p>
-<div class="demo"><b>Trial build.</b> Everything stays in this browser only. Do not enter real members’ details until the secure server is added.</div>
+<div class="demo"><b>Trial build.</b> Data is shared with the other trial testers once you enter the access code, or kept on this device only if you skip it. Use fake data only. Do not enter real members’ details until the secure server is added.</div>
 <form data-form="setup">${fld('name','Society name','text','required placeholder="Your society’s name"')}
 ${fld('employer','Common-bond employer (By-law 7)','text','required placeholder="Name of the employer whose staff may join"')}
 ${fld('aname','Administrator full name','text','required autocomplete="off"')}
@@ -316,7 +316,7 @@ ${fld('pin','Choose a PIN (6 or more characters)','password','required autocompl
 ${fld('pin2','Repeat the PIN','password','required autocomplete="new-password"')}
 <label><input type="checkbox" name="trial" checked style="width:auto"> Trial mode: show the one-time code on screen (untick for real use with an authenticator app)</label>
 <label><input type="checkbox" name="demo" checked style="width:auto"> Fill the app with editable sample people and activity, and show one-tap “Try a window” buttons so I can open every window (trial only)</label>
-<label><input type="checkbox" name="ack" required style="width:auto"> I understand this trial keeps data in this browser only and I will use test data.</label>
+<label><input type="checkbox" name="ack" required style="width:auto"> I understand this is a trial and I will use test data only.</label>
 <button class="btn">Create administrator</button></form></div></div>`}
 
 function publicHTML(){
@@ -2423,7 +2423,7 @@ let last=Date.now();
 function startSession(){last=Date.now();try{sessionStorage.setItem('cv13s',JSON.stringify({uid:ui.uid,role:ui.role}))}catch(e){}}
 function base(){
  if(ui.uid&&!U()){ui.uid=null;ui.role=null}
- const strip=$('#strip');strip.textContent='Trial build '+BUILD+' · data stays in this browser only · use test data only';
+ const strip=$('#strip');strip.textContent='Trial build '+BUILD+' · trial data is shared with testers · use test data only';
  const app=$('#app'),hd=$('#hd'),nv=$('#nv');
  if(!S.setup&&!ui.auth){hd.innerHTML='<b>CoopVault</b>';nv.innerHTML='';app.innerHTML=setupHTML();return}
  if(!ui.uid){hd.innerHTML=`<b>CoopVault</b><small>${esc(S.sacco.name||'')}</small>`;nv.innerHTML='';
@@ -2449,6 +2449,166 @@ window.CV={get S(){return S},TABS,TN,VW,notify,save,render,ui,ACT,FORMS,totp,SHA
 try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')}catch(e){}
 window.addEventListener('error',e=>{try{toast('Something went wrong: '+e.message,1)}catch(x){}});
 render();
+</script>
+<script>
+/* ================= v13.34: shared database (Supabase) =================
+   Each top-level part of the data (users, loans, tx ...) is one row in cv_kv.
+   Changes are pushed with a revision check; conflicts are merged three ways. */
+(()=>{
+const CFG=window.__CVSB||{};
+const URL_=CFG.url||'https://xnomwuvlqrjlaokaiosq.supabase.co',APIK=CFG.key||'sb_publishable_aUPYRt588s47A0hEVVTULw_jupCh-3l',GATE=CFG.gate||'trial@sokomoto.app';
+const LS='cv13sb',DIRTY='cv13sbdirty',SKIP='cv13sbskip';
+let tok=null;const st={on:false,base:{},rev:{},last:{},status:'',err:''};
+const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const cl=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+const canon=v=>JSON.stringify(v,(k,x)=>isO(x)?Object.fromEntries(Object.keys(x).sort().map(q=>[q,x[q]])):x);
+const deq=(a,b)=>{if(a===b)return true;if(typeof a!=='object'||typeof b!=='object'||!a||!b)return false;if(Array.isArray(a)!==Array.isArray(b))return false;
+ if(Array.isArray(a)){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!deq(a[i],b[i]))return false;return true}
+ const ka=Object.keys(a);if(ka.length!==Object.keys(b).length)return false;for(const k of ka)if(!(k in b)||!deq(a[k],b[k]))return false;return true};
+const hasId=x=>isO(x)&&(typeof x.id==='string'||typeof x.id==='number');
+const idArr=a=>a.every(hasId);
+const refill=(arr,out)=>{arr.length=0;for(const x of out)arr.push(x);return arr};
+
+/* make local equal remote, keeping local object identity where possible */
+function adopt(l,r){
+ if(isO(l)&&isO(r)){for(const k of Object.keys(l))if(!(k in r))delete l[k];for(const k of Object.keys(r))l[k]=adopt(l[k],r[k]);return l}
+ if(Array.isArray(l)&&Array.isArray(r)){
+  if(idArr(l)&&idArr(r)){const m=new Map(l.map(x=>[String(x.id),x]));return refill(l,r.map(x=>{const o=m.get(String(x.id));return o?adopt(o,x):cl(x)}))}
+  return refill(l,r.map(cl))}
+ return cl(r)}
+function mergeIds(b,r,l){
+ const bm=new Map(b.map(x=>[String(x.id),x])),lm=new Map(l.map(x=>[String(x.id),x])),rm=new Map(r.map(x=>[String(x.id),x])),out=[];
+ for(const x of r){const id=String(x.id),lx=lm.get(id),bx=bm.get(id);
+  if(lx)out.push(mv(bx,x,lx));else if(bx){if(!deq(x,bx))out.push(cl(x))}else out.push(cl(x))}
+ for(const x of l){const id=String(x.id);if(rm.has(id))continue;const bx=bm.get(id);if(bx){if(!deq(x,bx))out.push(x)}else out.push(x)}
+ return refill(l,out)}
+function mergeSet(b,r,l){
+ const bs=new Set(b.map(canon)),rs=new Set(r.map(canon)),ls=new Set(l.map(canon)),out=[];
+ for(const x of r){const k=canon(x);if(ls.has(k))out.push(x);else if(!bs.has(k))out.push(cl(x))}
+ for(const x of l){const k=canon(x);if(!rs.has(k)&&!bs.has(k))out.push(x)}
+ return refill(l,out)}
+/* three-way merge: b = what we last synced, r = server now, l = ours (mutated and returned) */
+function mv(b,r,l){
+ if(deq(r,b))return l;
+ if(deq(l,b))return adopt(l,r);
+ if(isO(r)&&isO(l)){const b0=isO(b)?b:{};
+  for(const k of new Set([...Object.keys(r),...Object.keys(l),...Object.keys(b0)])){
+   const inR=k in r,inL=k in l,inB=k in b0;
+   if(!inR){if(inL&&inB&&deq(l[k],b0[k]))delete l[k]}
+   else if(!inL){if(!(inB&&deq(r[k],b0[k])))l[k]=cl(r[k])}
+   else l[k]=mv(b0[k],r[k],l[k])}
+  return l}
+ if(Array.isArray(r)&&Array.isArray(l)){const b0=Array.isArray(b)?b:[];
+  return idArr(r)&&idArr(l)&&idArr(b0)?mergeIds(b0,r,l):mergeSet(b0,r,l)}
+ if(typeof r==='number'&&typeof l==='number')return Math.max(r,l);
+ return l}
+window.CVSYNC={mv,adopt,deq,st};
+
+/* ---------- status badge and access prompt ---------- */
+const css=document.createElement('style');css.textContent='#sbs{position:fixed;left:8px;bottom:8px;z-index:60;font:600 11px system-ui,sans-serif;padding:3px 9px;border-radius:99px;background:#fff;color:#1b4332;border:1px solid #b7d7c4;opacity:.92;cursor:default}#sbs.off{background:#fff4e5;color:#8a4b00;border-color:#f0c999}#sbs.loc{background:#eee;color:#444;border-color:#ccc;cursor:pointer}#sbp{position:fixed;inset:0;z-index:200;background:rgba(15,25,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}#sbp form{background:#fff;color:#111;max-width:380px;width:100%;border-radius:14px;padding:20px;font:15px system-ui,sans-serif}#sbp h3{margin:0 0 6px}#sbp input{width:100%;box-sizing:border-box;padding:11px;margin:10px 0;font-size:16px;border:1px solid #999;border-radius:8px}#sbp button{padding:11px 16px;font-size:15px;border-radius:8px;border:0;background:#1b4332;color:#fff;font-weight:600}#sbp a{display:inline-block;margin-left:12px;color:#555;font-size:13px;cursor:pointer}#sbp .e{color:#b00020;font-size:13px;min-height:16px}';
+document.head.append(css);
+const badge=document.createElement('div');badge.id='sbs';badge.setAttribute('role','status');document.body.append(badge);
+function setStatus(s,msg){st.status=s;const b=document.getElementById('sbs');if(!b)return;
+ b.className=s==='ok'?'':s==='off'?'off':'loc';
+ b.textContent=s==='ok'?'☁ Shared · saved':s==='sync'?'☁ Connecting…':s==='off'?'☁ Offline · saving on this device':s==='pend'?'☁ Saving…':'This device only · tap to connect';
+ b.title=msg||''}
+badge.addEventListener('click',()=>{if(st.status==='loc')prompt_()});
+
+/* ---------- network ---------- */
+async function raw(path,opt={}){const h=Object.assign({apikey:APIK,'content-type':'application/json'},opt.headers||{});if(tok&&tok.at)h.authorization='Bearer '+tok.at;return fetch(URL_+path,Object.assign({},opt,{headers:h}))}
+async function api(path,opt){if(tok&&tok.at&&tok.exp-Date.now()<60000)await refresh();let r=await raw(path,opt);if(r.status===401&&await refresh())r=await raw(path,opt);return r}
+function setTok(j){tok={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000};try{localStorage.setItem(LS,JSON.stringify({rt:tok.rt}))}catch(e){}}
+async function signIn(code){const r=await fetch(URL_+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:APIK,'content-type':'application/json'},body:JSON.stringify({email:GATE,password:code})});
+ if(!r.ok)throw new Error(r.status===400||r.status===401?'That access code is not right.':'Could not reach the shared database ('+r.status+').');setTok(await r.json())}
+async function refresh(){const rt=tok&&tok.rt;if(!rt)return false;
+ try{const r=await fetch(URL_+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:APIK,'content-type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+  if(r.status>=400&&r.status<500){tok=null;try{localStorage.removeItem(LS)}catch(e){}return false}
+  if(!r.ok)return false;setTok(await r.json());return true}catch(e){return false}}
+const enc=encodeURIComponent;
+
+/* ---------- applying what the server holds ---------- */
+function applyRemote(row){const k=row.k;S[k]=mv(st.base[k],row.data,S[k]);st.base[k]=cl(row.data);st.rev[k]=row.rev;st.last[k]=deq(S[k],row.data)?JSON.stringify(S[k]):null}
+let pendingRender=false;
+const typing=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&document.getElementById('app')&&document.getElementById('app').contains(a)};
+function softRender(){try{ui.uid&&!S.users.some(u=>u.id===ui.uid)&&(ui.uid=null,ui.role=null,ui.auth=null,ui.pub='home')}catch(e){}
+ _save();if(typing()){pendingRender=true;return}render()}
+setInterval(()=>{if(pendingRender&&!typing()){pendingRender=false;render()}},1500);
+
+async function initial(){
+ const r=await api('/rest/v1/cv_kv?select=k,rev,data');if(!r.ok)throw new Error('read '+r.status);const rows=await r.json();
+ let dirty=false;try{dirty=localStorage.getItem(DIRTY)==='1'}catch(e){}
+ if(!rows.length){for(const k of Object.keys(S))if(S[k]!==undefined){const res=await pushKey(k);if(res==='conflict')await resolve(k)}return 'seeded'}
+ if(dirty){try{localStorage.setItem('coopvault_v13_unsynced',JSON.stringify(S));toast('Some changes made earlier on this device did not reach the shared database. A copy was kept here.',1)}catch(e){}}
+ const b=blank();for(const k in b)if(S[k]===undefined)S[k]=cl(b[k]);
+ for(const row of rows){S[row.k]=adopt(S[row.k],row.data);st.base[row.k]=cl(row.data);st.rev[row.k]=row.rev;st.last[row.k]=JSON.stringify(S[row.k])}
+ try{localStorage.setItem(DIRTY,'0')}catch(e){}
+ return 'joined'}
+async function pushKey(k){
+ const snap=JSON.stringify(S[k]),rev=st.rev[k];
+ if(rev===undefined){
+  const r=await api('/rest/v1/cv_kv?select=k,rev',{method:'POST',headers:{Prefer:'return=representation'},body:'{"k":'+JSON.stringify(k)+',"data":'+snap+',"rev":1}'});
+  if(r.ok){const j=await r.json();st.rev[k]=j[0].rev;st.base[k]=JSON.parse(snap);st.last[k]=snap;return true}
+  if(r.status===409)return 'conflict';throw new Error('write '+r.status)}
+ const r=await api('/rest/v1/cv_kv?select=k,rev&k=eq.'+enc(k)+'&rev=eq.'+rev,{method:'PATCH',headers:{Prefer:'return=representation'},body:'{"data":'+snap+',"rev":'+(rev+1)+',"updated_at":"'+new Date().toISOString()+'"}'});
+ if(!r.ok)throw new Error('write '+r.status);const j=await r.json();
+ if(j.length){st.rev[k]=j[0].rev;st.base[k]=JSON.parse(snap);st.last[k]=snap;return true}return 'conflict'}
+async function resolve(k){const r=await api('/rest/v1/cv_kv?select=k,rev,data&k=eq.'+enc(k));if(!r.ok)throw new Error('read '+r.status);const j=await r.json();
+ if(!j.length){delete st.rev[k];return}applyRemote(j[0]);return true}
+const dirtyKeys=()=>Object.keys(S).filter(k=>S[k]!==undefined&&JSON.stringify(S[k])!==st.last[k]);
+let busy=false,again=false,timer=null,fails=0;
+const sched=ms=>{if(!st.on)return;clearTimeout(timer);timer=setTimeout(flush,ms)};
+async function flush(){
+ if(busy){again=true;return}busy=true;let merged=false;
+ try{
+  for(let round=0;round<6;round++){const keys=dirtyKeys();if(!keys.length)break;let conflict=false;
+   for(const k of keys){const res=await pushKey(k);if(res==='conflict'){await resolve(k);conflict=true;merged=true}}
+   if(!conflict)break}
+  fails=0;const left=dirtyKeys().length;
+  try{localStorage.setItem(DIRTY,left?'1':'0')}catch(e){}
+  setStatus(left?'pend':'ok');if(left)again=true;if(merged)softRender()}
+ catch(e){fails++;setStatus('off',String(e&&e.message||e));timer=setTimeout(flush,Math.min(30000,2000*fails))}
+ finally{busy=false;if(again){again=false;sched(300)}}}
+async function poll(){
+ if(!st.on||busy||document.hidden)return;
+ try{const r=await api('/rest/v1/cv_kv?select=k,rev');if(!r.ok)throw new Error('poll '+r.status);const rows=await r.json();
+  const need=rows.filter(x=>st.rev[x.k]!==x.rev).map(x=>x.k);
+  if(need.length){const r2=await api('/rest/v1/cv_kv?select=k,rev,data&k=in.('+need.map(k=>'"'+k+'"').join(',')+')');if(!r2.ok)throw new Error('read '+r2.status);
+   if(busy)return;for(const row of await r2.json())applyRemote(row);softRender();if(dirtyKeys().length)sched(200)}
+  if(st.status!=='pend')setStatus('ok')}
+ catch(e){setStatus('off',String(e&&e.message||e))}}
+
+/* ---------- hook into the app's own save and load ---------- */
+const _save=save,_load=load;
+save=function(){_save();if(st.on){try{localStorage.setItem(DIRTY,'1')}catch(e){}setStatus('pend');sched(700)}};
+try{CV.save=save}catch(e){}
+load=function(){return st.on?S:_load()};
+const guard=n=>{const f=FORMS[n];if(f)FORMS[n]=async function(...a){if(st.on)throw new Error('This is switched off while the shared database is connected, so nobody wipes everyone’s data by mistake. Ask the developer.');return f.apply(this,a)}};
+guard('erase');guard('restore');
+
+/* ---------- start ---------- */
+async function start(){
+ setStatus('sync');
+ try{const how=await initial();st.on=true;setStatus('ok');
+  if(how==='joined'){softRender()}
+  setInterval(poll,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+  addEventListener('online',()=>{sched(200);poll()})}
+ catch(e){setStatus('off',String(e&&e.message||e));setTimeout(start,8000)}}
+function prompt_(){
+ if(document.getElementById('sbp'))return;
+ const d=document.createElement('div');d.id='sbp';
+ d.innerHTML='<form><h3>Trial access code</h3><div>Enter the code you were given to join the shared trial.</div><input type="password" name="c" autocomplete="off" aria-label="Trial access code" required><div class="e" role="alert"></div><button>Connect</button><a>Use this device only</a></form>';
+ document.body.append(d);const f=d.querySelector('form'),e=d.querySelector('.e');d.querySelector('input').focus();
+ f.addEventListener('submit',async ev=>{ev.preventDefault();e.textContent='';const b=f.querySelector('button');b.disabled=true;
+  try{await signIn(f.c.value.trim());d.remove();try{sessionStorage.removeItem(SKIP)}catch(x){}start()}catch(x){e.textContent=x.message;b.disabled=false}});
+ d.querySelector('a').addEventListener('click',()=>{try{sessionStorage.setItem(SKIP,'1')}catch(x){}d.remove();setStatus('loc')})}
+(async()=>{
+ let rt=null;try{rt=JSON.parse(localStorage.getItem(LS)||'{}').rt}catch(e){}
+ if(rt){tok={rt};if(await refresh())return start();if(tok)return start()}   /* tok still set means we were only offline */
+ let skip=false;try{skip=sessionStorage.getItem(SKIP)==='1'}catch(e){}
+ if(skip){setStatus('loc');return}
+ prompt_()})();
+})();
+
 </script>
 </body>
 </html>
