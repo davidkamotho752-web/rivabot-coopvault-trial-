@@ -69,7 +69,7 @@ html.lite header{position:static}html.lite .muted{color:#333}
 
 .fab{position:fixed;right:12px;bottom:78px;z-index:9000;display:flex;gap:8px}.fab-b{background:var(--g);color:#fff;border:0;border-radius:24px;padding:11px 16px;font:inherit;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
 .chat{position:fixed;right:12px;bottom:132px;z-index:9100;width:min(390px,calc(100vw - 24px))}.chat-in{background:#fff;border:1px solid var(--bd);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:flex;flex-direction:column;max-height:min(62vh,520px)}
-.ch-h{display:flex;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd)}.ch-h .sp{flex:1}.ch-b{overflow:auto;padding:8px 12px;flex:1;min-height:120px}.ch-s{display:flex;gap:6px;overflow-x:auto;padding:6px 12px}.ch-f{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--bd)}.ch-f input{flex:1;margin:0}
+.ch-h{display:flex;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--bd)}.ch-h .sp{flex:1}.ch-b{overflow:auto;padding:8px 12px;flex:1;min-height:120px}.ch-s{display:flex;gap:6px;overflow-x:auto;padding:6px 12px}.ch-f{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--bd)}.ch-f input{flex:1;margin:0}.ch-s{flex-shrink:0}@media(max-width:640px){.chat{left:8px;right:8px;bottom:8px;width:auto}.chat-in{height:calc(100vh - 24px);height:calc(100dvh - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}}
 .chip{white-space:nowrap;background:var(--g2);border:1px solid var(--bd);border-radius:16px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--tx)}
 .bd{background:var(--red);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;font-style:normal;font-weight:700}
 body{padding-bottom:130px}
@@ -89,7 +89,7 @@ body{padding-bottom:130px}
 'use strict';
 /* CoopVault v13 · Stage 1 — rules, roles, access, footprints, two-step login.
    Browser-only trial: data lives in THIS browser. Use test data only. */
-const BUILD='v13.35 · Developer report, automatic error capture, assistant questions logged · 15 Dec 2026', KEY='coopvault_v13';
+const BUILD='v13.40 · Files in Supabase Storage, Telegram alerts, Sokomoto, statements, reminders, NPL, tokens, interest and dividends, meetings, borrowing · 17 Dec 2026', KEY='coopvault_v13';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;
@@ -308,7 +308,7 @@ const rulesTable=()=>`<div class="tw"><table><tr><th>Rule</th><th>Value now</th>
 function setupHTML(){return `<div class="login"><div class="card"><h1>Set up your SACCO</h1>
 <p class="muted">This is the first run. The app starts empty: no members and no sample data. You are creating the first Administrator, who then creates the office-bearers.</p>
 <div class="demo"><b>Trial build.</b> Data is shared with the other trial testers once you enter the access code, or kept on this device only if you skip it. Use fake data only. Do not enter real members’ details until the secure server is added.</div>
-<form data-form="setup">${fld('name','Society name','text','required placeholder="Your society’s name"')}
+<form data-form="setup">${fld('name','Society name','text','required value="Sokomoto" placeholder="Your society’s name"')}
 ${fld('employer','Common-bond employer (By-law 7)','text','required placeholder="Name of the employer whose staff may join"')}
 ${fld('aname','Administrator full name','text','required autocomplete="off"')}
 ${fld('aid','Administrator ID number','text','required autocomplete="off"')}
@@ -678,7 +678,7 @@ function loanV(){const u=U(),r=ui.role,l=S.loans.find(x=>x.id===ui.loanId);if(!l
  const late=monthsLate(l);
  let act='';
  if(owner){
-  if(['draft','returned'].includes(l.status))act+=`<div class="card"><h3>Your next step</h3>${l.status==='returned'?`<div class="demo">Returned to you: ${esc(l.hist.slice().reverse().find(h=>h.act==='Returned')?.note||'')}</div>`:''}<p>Attach your payslip${l.type==='school'?', the school admission or transfer letter and the fee structure':''}, then send the request to your guarantors.</p><button class="btn" data-act="submitLoan" data-a="${l.id}">${l.status==='returned'?'Send back for checking':'Send to my guarantors'}</button> <button class="btn sec" data-act="cancelLoan" data-a="${l.id}">Cancel this application</button></div>`;
+  if(['draft','returned'].includes(l.status))act+=`<div class="card"><h3>Your next step</h3>${l.status==='returned'?`<div class="demo">Returned to you: ${esc(l.hist.slice().reverse().find(h=>h.act==='Returned')?.note||'')}</div>`:''}<p>Attach your payslip${l.type==='school'?', the school admission or transfer letter and the fee structure':''}. Your payslip goes only to the Credit Committee. Your guarantors never see it. Then send the request to your guarantors so they can accept or decline.</p><button class="btn" data-act="submitLoan" data-a="${l.id}">${l.status==='returned'?'Send back for checking':'Send to my guarantors'}</button> <button class="btn sec" data-act="cancelLoan" data-a="${l.id}">Cancel this application</button></div>`;
   if(l.status==='guarantors')act+=`<div class="card"><p>Waiting for your guarantors. You can replace or change a pledge in the list above.</p><button class="btn sec" data-act="cancelLoan" data-a="${l.id}">Cancel this application</button></div>`;
   if(l.status==='declined')act+=`<div class="card"><h3>This loan was declined</h3><p>${esc(l.hist.slice().reverse().find(h=>h.act==='Declined')?.note||'')}</p>${l.appealed?'<p class="muted">You already appealed.</p>':`<form data-form="appeal" data-id="${l.id}"><label for="ar">Why should it be reconsidered? (By-law 16 and your right to be heard)</label><textarea id="ar" name="reason" rows="2" required></textarea><button class="btn">Appeal to the Management Committee</button></form>`}</div>`;
   if(['cleared','declined'].includes(l.status)&&!l.rating)act+=`<div class="card"><h3>How did we do?</h3><form data-form="rate" data-id="${l.id}" class="row"><select name="s"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><input name="c" placeholder="Comment (optional)"><button class="btn sm">Send rating</button></form></div>`;
@@ -965,7 +965,7 @@ const KB=[
   sw:()=>`Kiwango cha juu cha mkopo ni mara ${P('loanMult')} ya akiba yako (ukitoa mikopo uliyo nayo), na makato yote yasizidi ${P('deductPct')}% ya mshahara wako mkuu (Sera ya Mikopo 13).`,
   go:{member:'loans'},ref:'Loan Policy 13'},
  {k:['apply','loan','mkopo','omba','how do i apply','get a loan','borrow money'],
-  en:()=>`To apply: open Loans, press “Apply for a loan”, choose the type, amount and months, then pick ${P('guarantors')} guarantors (members who are not committee members). The app checks each rule live. Next you attach your payslip and send it to the guarantors. When all accept, the Manager checks the file, the Credit Committee votes, the Executive approves the money, and the Manager pays out. You can follow every step on the loan page.`,
+  en:()=>`To apply: open Loans, press “Apply for a loan”, choose the type, amount and months, then pick ${P('guarantors')} guarantors (members who are not committee members). The app checks each rule live. Next you attach your payslip. It goes only to the Credit Committee, and your guarantors never see it. Then you send the request to your guarantors to accept. When all accept, the Manager checks the file, the Credit Committee votes, the Executive approves the money, and the Manager pays out. You can follow every step on the loan page.`,
   sw:()=>`Ili uombe mkopo: fungua Loans, bonyeza “Apply for a loan”, chagua aina, kiasi na miezi, kisha chagua wadhamini ${P('guarantors')}. Ambatisha payslip yako. Wadhamini wakikubali, Meneja huangalia, Kamati ya Mikopo hupiga kura, Watendaji huidhinisha pesa, kisha Meneja analipa.`,
   go:{member:'loans',pub:'login'},ref:'Loan Policy 2, 3'},
  {k:['guarantor','guarantee','guarantors','mdhamini','wadhamini','dhamana','pledge'],
@@ -1014,7 +1014,7 @@ const KB=[
  {k:['how do i use','navigate','menu','windows','what can','help','where','guide','tour','msaada'],
   en:()=>`The app has a window for each role: Member (loans, guarantees, groups, complaints), Manager/Accountant (loan desk, receipts), Credit Committee (votes on loans), Management Committee (applications, signing, appeals, ratification), Education (notices), Supervisory (audit trail, loan book, complaints) and Administrator (users, rules, feedback, backups). Use the buttons at the bottom to move around, the browser Back button to go back, “Rules” for the policy and by-laws, and 💬 Feedback to tell us what to improve.`,sw:()=>`Programu ina dirisha kwa kila jukumu. Tumia vitufe chini kuhamia, kitufe cha “Rules” kwa sera na kanuni, na 💬 Feedback kutupa maoni.`},
  {k:['payroll','bank','statement','upload','document','documents','file'],
-  en:()=>`You attach your payslip, and for school fees the admission letter and fee structure, on the loan page. The Manager checks them. Payroll and bank statement uploads for the Manager, and document vaults for the other committees, are coming in the next stage.`,go:{member:'loans'}},
+  en:()=>`You attach your payslip, and for school fees the admission letter and fee structure, on the loan page. The payslip goes only to the Credit Committee, never to your guarantors. The Accountant checks the other papers. Payroll and bank statement uploads for the Manager, and document vaults for the other committees, are coming in the next stage.`,go:{member:'loans'}},
  {k:['bus','project','staff bus','hire'],en:()=>`The staff bus project, managed by the Manager/Accountant and paid for by the employer, is planned for the next stage.`},
  {k:['non employee','outsider','non-employee'],en:()=>`Membership is for employees of ${S.sacco.employer||'the common-bond employer'} only (By-law 7).`,ref:'By-law 7'}
 ];
@@ -1943,7 +1943,7 @@ VW.loans=()=>{const u=U();let touched=false;
  return banner+h+decl};
 VW.loans=VW.loans;
 /* ================= v13.21: member loan window: tracker, calculator, loan types ================= */
-const _where19={draft:'Not sent yet. Attach your payslip and send the request to your guarantors.',guarantors:'With your guarantors, waiting for their answers.',returned:'Returned to you. Read the note and send it back for checking.',manager:'With the Accountant for checking your documents.',credit:'With the Credit Committee for vetting.',appeal:'Appeal with Management.',exec:'With the Executive for signing.',disburse:'Approved. Waiting in the payout queue.',active:'Paid out. You are repaying.'};
+const _where19={draft:'Not sent yet. Attach your payslip (for the Credit Committee only), then send the request to your guarantors.',guarantors:'With your guarantors, waiting for their answers.',returned:'Returned to you. Read the note and send it back for checking.',manager:'With the Accountant for checking your documents.',credit:'With the Credit Committee for vetting.',appeal:'Appeal with Management.',exec:'With the Executive for signing.',disburse:'Approved. Waiting in the payout queue.',active:'Paid out. You are repaying.'};
 function lineAt(l){const same=S.loans.filter(x=>x.status===l.status&&!x.gl);const at=x=>(x.hist&&x.hist.length?x.hist[x.hist.length-1].t:x.t)||0;same.sort((a,b)=>at(a)-at(b));return {n:same.findIndex(x=>x.id===l.id)+1,of:same.length}}
 function trackerHTML(u){const mine=S.loans.filter(l=>l.mid===u.id&&(OPEN.includes(l.status)||l.status==='active'));
  return `<div class="card"><h3>My application: where it has reached</h3>${mine.map(l=>{const ln=lineAt(l);let more='';
@@ -2502,10 +2502,10 @@ function mv(b,r,l){
   return idArr(r)&&idArr(l)&&idArr(b0)?mergeIds(b0,r,l):mergeSet(b0,r,l)}
  if(typeof r==='number'&&typeof l==='number')return Math.max(r,l);
  return l}
-window.CVSYNC={mv,adopt,deq,st};
+window.CVSYNC={mv,adopt,deq,st,api};
 
 /* ---------- status badge and access prompt ---------- */
-const css=document.createElement('style');css.textContent='#sbs{position:fixed;left:8px;bottom:8px;z-index:60;font:600 11px system-ui,sans-serif;padding:3px 9px;border-radius:99px;background:#fff;color:#1b4332;border:1px solid #b7d7c4;opacity:.92;cursor:default}#sbs.off{background:#fff4e5;color:#8a4b00;border-color:#f0c999}#sbs.loc{background:#eee;color:#444;border-color:#ccc;cursor:pointer}#sbp{position:fixed;inset:0;z-index:200;background:rgba(15,25,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}#sbp form{background:#fff;color:#111;max-width:380px;width:100%;border-radius:14px;padding:20px;font:15px system-ui,sans-serif}#sbp h3{margin:0 0 6px}#sbp input{width:100%;box-sizing:border-box;padding:11px;margin:10px 0;font-size:16px;border:1px solid #999;border-radius:8px}#sbp button{padding:11px 16px;font-size:15px;border-radius:8px;border:0;background:#1b4332;color:#fff;font-weight:600}#sbp a{display:inline-block;margin-left:12px;color:#555;font-size:13px;cursor:pointer}#sbp .e{color:#b00020;font-size:13px;min-height:16px}';
+const css=document.createElement('style');css.textContent='#sbs{position:fixed;left:8px;bottom:8px;z-index:60;font:600 11px system-ui,sans-serif;padding:3px 9px;border-radius:99px;background:#fff;color:#1b4332;border:1px solid #b7d7c4;opacity:.92;cursor:default}#chat:not([hidden])~#sbs{display:none}#sbs.off{background:#fff4e5;color:#8a4b00;border-color:#f0c999}#sbs.loc{background:#eee;color:#444;border-color:#ccc;cursor:pointer}#sbp{position:fixed;inset:0;z-index:200;background:rgba(15,25,20,.72);display:flex;align-items:center;justify-content:center;padding:16px}#sbp form{background:#fff;color:#111;max-width:380px;width:100%;border-radius:14px;padding:20px;font:15px system-ui,sans-serif}#sbp h3{margin:0 0 6px}#sbp input{width:100%;box-sizing:border-box;padding:11px;margin:10px 0;font-size:16px;border:1px solid #999;border-radius:8px}#sbp button{padding:11px 16px;font-size:15px;border-radius:8px;border:0;background:#1b4332;color:#fff;font-weight:600}#sbp a{display:inline-block;margin-left:12px;color:#555;font-size:13px;cursor:pointer}#sbp .e{color:#b00020;font-size:13px;min-height:16px}';
 document.head.append(css);
 const badge=document.createElement('div');badge.id='sbs';badge.setAttribute('role','status');document.body.append(badge);
 function setStatus(s,msg){st.status=s;const b=document.getElementById('sbs');if(!b)return;
@@ -2590,7 +2590,7 @@ async function start(){
  setStatus('sync');
  try{const how=await initial();st.on=true;setStatus('ok');
   if(how==='joined'){softRender()}
-  setInterval(poll,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+  window.__act=Date.now();['pointerdown','keydown','touchstart'].forEach(e=>addEventListener(e,()=>{window.__act=Date.now()},{passive:true}));let _pt=0;setInterval(()=>{_pt++;if(Date.now()-window.__act>120000&&_pt%3)return;poll()},4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
   addEventListener('online',()=>{sched(200);poll()})}
  catch(e){setStatus('off',String(e&&e.message||e));setTimeout(start,8000)}}
 function prompt_(){
@@ -2661,6 +2661,783 @@ ACT.devReport=async()=>{needRole('admin');
  await saveBlobUrl('data:application/json;base64,'+btoa(unescape(encodeURIComponent(JSON.stringify(rep,null,1)))),'coopvault-report-'+new Date().toISOString().slice(0,10)+'.json');log('devreport','feedback','',null,{fb:rep.feedback.length,q:rep.unansweredQuestions.length,err:rep.errors.length})};
 ACT.devClear=async a=>{needRole('admin');if(a==='ai')S.aiMiss=[];else if(a==='err'){S.errlog=[]}};
 })();
+</script>
+<script>
+/* ================= v13.36: assistant guides every screen and button ================= */
+(()=>{
+/* ---- what each screen is for: [what it is, what to do here, what comes next] ---- */
+const SC={
+'home@member':['Your starting page: savings, shares, loans and anything waiting for you.','Read your notices. Tap anything marked as waiting (a guarantee request, a loan step, a payout to confirm).','From here go to Loans to apply, or My documents to send papers.'],
+'loans@member':['All your loans, and where you apply for a new one.','Press “Apply for a loan”, choose type, amount, months and your guarantors, then continue to documents.','Guarantors accept, then the Accountant checks, the Credit Committee votes, the Executive signs, the Accountant pays and you confirm receipt.'],
+'docs@member':['Send papers to the Accountant or the Credit Committee and see their status.','Choose the document type and who it goes to, attach a PDF, JPG or PNG, then send.','The office opens it and marks it received. If something is wrong you are told why.'],
+'learn@member':['Training programmes, events and notices from the Education Committee.','Read the programmes and the calendar. Nothing to press unless you want to open a document.','If the Education Committee adds a programme you get a notification.'],
+'groups@member':['Groups of members doing a joint project.','To start one press the propose-a-group form. To join one, open the invitation and agree or decline.','The Executive ratifies a group. The loan to a group is paid jointly but each member’s ability to pay is checked personally.'],
+'talk@member':['A private line to the Supervisory Committee for complaints.','Write the subject and what happened. You may name an officer and attach a file.','The Supervisory Committee replies here. You can reply back until it is resolved.'],
+'busbk@member':['Request the SACCO bus for a trip.','Fill in the date, passengers, route, purpose and your phone, then send the request.','The Accountant prices it, an Executive officer approves it, you are told, and you pay by M-Pesa to confirm the booking.'],
+'mylog@member':['Your own footprints: everything you did in the app.','Just read it. Nothing to press.','It is your record if you ever need to check what happened.'],
+'feedback':['Tell the developer what is wrong or what to improve, and read replies.','Press Send feedback, choose the type, write what happened. You can capture the screen.','The developer replies here. When something is fixed you are asked to confirm.'],
+'policy':['The Loan Policy and By-laws, written out and searchable.','Type a word in the search box to find the rule.','Nothing changes here. Rules change only by the General Meeting and the Administrator.'],
+'home@manager':['Accountant’s starting page: work waiting for you.','Open the item that is waiting.','Most work starts in Loan desk and Money in.'],
+'queue@manager':['The Loan desk: every loan waiting for you.','Open a loan. For new loans check the documents, then send to the Credit Committee or return to the member with a reason. For approved loans pay out in queue order.','After you send a loan on, Credit votes, then the Executive signs, then it returns here for payout.'],
+'money@manager':['Money in: record deposits, repayments and receipts.','Pick the member, what it is for, the amount, method and reference, then Post and issue receipt.','You post it yourself and nobody has to approve it. You never type a loan balance, only correcting entries with a reason.'],
+'data@manager':['Data files: payroll and bank files that bring money information into the society.','Add a request for the month, upload the file when it arrives, then match lines to members.','The Accountant decides and posts matched lines; no approval is needed. Anything unmatched waits in suspense and must clear before the month closes.'],
+'books@manager':['The society’s books: income, expenses, balance sheet and month end.','Choose the month and the report. Prepare the month-end statement.','The Treasurer and the Chairman close the month. Supervisory reads and adds notes.'],
+'budget':['The yearly budget from the General Meeting and what has been spent against each line.','Read the lines. The Executive records the budget. A used-up line triggers a supplementary request.','A supplementary request goes Executive, then the General Meeting, then held vouchers go for signing.'],
+'res':['The Resolution register: numbered decisions of meetings.','Read resolutions. Officers add new ones with the meeting, date and wording.','Entries are never edited, so the register is a reliable record.'],
+'qr':['Quarterly reports from the Supervisory Committee, with queries.','Read the report and any query addressed to you. Answer queries on your Home.','Supervisory follows up or closes each query.'],
+'seat':['Who sits on each committee.','Read the seats. Officers send a change when a member retires and someone is elected.','Any 3 of the 4 officers sign and the seat changes hands.'],
+'bus@manager':['The staff bus: bookings, routes, odometer and trips, maintenance, money, drivers and vehicle.','Use the section buttons at the top. Price new hire requests, plan routes, log odometer readings, record costs.','The Executive authorises each hire, then you take the payment and the income is posted.'],
+'vault':['The committee’s private document store.','Add a file with a title, or open one that was sent to you.','Only the right offices can open each file.'],
+'members':['The member list.','Search for a member and open the record.','What you can see depends on your role. Any change to a member’s data notifies that member.'],
+'chg@manager':['Change requests approved by the officers.','Open an approved request and press Carry out this change.','The change is applied and the officers and member are told.'],
+'chg':['Change requests to member details, rules and limits.','Read each request and its signatures.','A change needs all four officers to sign. Then the Accountant carries it out.'],
+'home@credit':['Credit Committee starting page.','Open the loan that is waiting for your vote.','After 3 of the 4 members vote, the loan moves on.'],
+'review@credit':['Loans to review: the loans waiting for the committee.','Open a loan, read the ability-to-pay card, check the payslip and the guarantors, then vote Approve, Decline or Return with a comment.','3 votes decide. Approved goes to the Executive. Declined is rejected and the member may appeal. Returned goes back to the member.'],
+'portfolio':['The Loan book: all loans with arrears and default by member.','Use the filters to see Behind (1 month or more) and Default (3 months or more).','Open any loan to see its history.'],
+'home@mgmt':['Executive starting page.','Open anything waiting for a signature.','Most work is in Sign and ratify and Membership applications.'],
+'apps@mgmt':['Membership applications.','Open an application and Admit or Decline it.','An admitted member is set up for onboarding by the Accountant and the introducing member.'],
+'sign@mgmt':['Sign and ratify: loans, payments, dividends and groups waiting for officers.','Open the item and press Sign. Every payment needs 3 of the 4 officers. You cannot sign your own loan, voucher or money.','On the third signature the item moves on. Loans go to the Accountant for payout.'],
+'cal':['The calendar run by the committees.','Read events. Your committee can add or remove its own events.','Members see upcoming events under Training and awareness.'],
+'bus@mgmt':['The staff bus, read only, plus hire approvals.','Approve or decline a hire request the Accountant has priced. A reason is needed to decline.','The member is told and pays by M-Pesa to confirm.'],
+'books@mgmt':['Books: income, expenses and month end.','Read the statements. Sign expense vouchers. The Treasurer and Chairman close the month.','If the Treasurer is absent, record it and the other three officers can close.'],
+'home@edu':['Education Committee starting page.','Open Notices or Training programmes.','Everything you publish reaches members.'],
+'notices@edu':['Notices to all members.','Write a title and message, then publish. You can edit or withdraw a published notice.','Every member gets it as a notification.'],
+'train@edu':['Training programmes you run.','Add a programme with date, time, venue, cost and who is invited, then publish.','Members see it under Training and awareness. If it has a cost the Accountant pays it from the training budget.'],
+'home@sup':['Supervisory starting page.','Open what is waiting, such as a complaint or a query reply.','Supervisory only reads and questions. It does not approve or change.'],
+'audit@sup':['The audit trail: every action recorded.','Use the filters. Press Check the chain to prove nothing was altered. Export CSV to keep a copy.','A broken chain would show where stored data was changed.'],
+'proc@sup':['All processes, read only: loans, vouchers, dividends, changes, supplementary budgets and applications.','Read who did and signed each step. Spot anything that looks wrong.','Raise a query with the person concerned or put it in the quarterly report.'],
+'complaints@sup':['Complaints members send to you in confidence.','Open a complaint, reply, mark it resolved or escalate it.','A complaint that names you is hidden from you and seen by the others.'],
+'qr@sup':['Quarterly reports and queries.','Start a draft for the quarter, add findings and recommendations, then issue it. Send queries to anyone.','The whole committee and the Accountant are notified when you issue it.'],
+'home@admin':['Administrator starting page.','Open Users, Rules, Feedback or System.','The Administrator keeps the system running and holds no other role.'],
+'users@admin':['Users and roles.','Create a user with name, ID, phone and roles. Reset access if someone is locked out.','Committee seats are changed by the Executive, not here. The Administrator cannot also hold another role.'],
+'settings@admin':['Rules and settings.','Choose a rule, enter the new value and the General Meeting resolution reference, then review and save.','The change is logged with the resolution reference.'],
+'feedback@admin':['The feedback inbox and the Developer report.','Read each item, reply, and set its status. Press Download report for the developer to save one file with feedback, unanswered assistant questions and errors.','Send that file to the developer to fix what it shows.'],
+'system@admin':['System: health check, backup, trial tools.','Download an encrypted backup, run the consistency check, or use trial tools to create fake data.','Erase and Restore are switched off while the shared database is connected.'],
+'mylog':['Your own footprints: everything you did in the app.','Just read it. Nothing to press.','It is your record if you ever need to check what happened.'],
+'books@sup':['The books, read only: income, expenses, balance sheet and the month-end statement.','Read the statements and add your notes if you see a problem.','The Treasurer and the Chairman close the month. Supervisory does not approve.'],
+'bus@sup':['The staff bus, read only: bookings, routes, odometer, trips, maintenance and money.','Read the sections and check the figures against the books.','Raise a query with the Accountant if something does not add up.'],
+'books':['The books: income, expenses and the month-end statement.','Read the statements.','The Treasurer and the Chairman close the month.'],
+'bus':['The staff bus.','Read the sections.','The Accountant runs the bus and the Executive authorises hires.'],
+'loan':['A loan page: the application, its documents and every step so far.','Read the status at the top and the history at the bottom.','What you can do depends on the stage and your role.'],
+'profile':['A member’s record.','Read the details, loans and guarantees. If you may edit, change fields and save.','The member is notified of any change to their data.'],
+'group':['A group of members for a joint project.','Read the members and the plan. Members agree or decline. The Executive ratifies.','A group loan is several liability: each member answers for the whole.']};
+/* ---- where a loan is and who acts: [what happens at this stage, who acts, what is next] ---- */
+const LS={draft:['Not sent yet.','The member','Attach the payslip (for Credit only) and send the request to the guarantors.'],guarantors:['Waiting for the guarantors to accept.','The guarantors','When all accept it goes to the Accountant.'],returned:['Returned to the member with a note.','The member','Fix what the note says and send it back for checking.'],manager:['With the Accountant for checking the documents.','The Accountant','The Accountant sends it to the Credit Committee or returns it with a reason.'],credit:['With the Credit Committee.','The Credit Committee','3 of 4 votes decide: approve, decline or return.'],appeal:['An appeal after a decline.','Management','Management decides the appeal.'],exec:['With the Executive for signing.','The Executive officers','3 of 4 officers sign. Nobody signs their own loan.'],disburse:['Approved. Waiting in the payout queue.','The Accountant','The member confirms the payout account, the Accountant pays and records the reference, the member confirms receipt.'],active:['Paid out and being repaid.','The Accountant records repayments','Repayments are posted with receipts until cleared.']};
+const ACTOR={draft:'member',returned:'member',manager:'manager',credit:'credit',exec:'mgmt',disburse:'manager',active:'manager'};
+/* ---- what each button does and what happens next: [what, next] ---- */
+const BT={
+'act:newLoan':['Starts a loan application.','You choose type, amount, months and guarantors, then attach documents.'],
+'act:cancelLoan':['Cancels this application.','The loan is closed and any guarantors are released.'],
+'act:createLoan':['Saves the application and moves to documents.','Attach your payslip, then send to your guarantors.'],
+'act:submitLoan':['Sends the request on to the next stage.','Your guarantors are asked to accept, or the Accountant checks it.'],
+'act:openLoan':['Opens that loan.','You see its status, documents and history.'],
+'act:openMember':['Opens that member’s record.','You see what your role is allowed to see.'],
+'act:openGroup':['Opens that group.','You see its members and plan.'],
+'act:openThread':['Opens that conversation.','You can read and reply.'],
+'act:vOpen':['Opens that file.','It downloads or shows.'],
+'act:getDoc':['Opens the attached document.','It shows in a new view. Opening is recorded.'],
+'act:ePick':['Opens that expense line.','You see the voucher and its signatures.'],
+'act:ack':['Confirms you received the money.','The loan moves on to repayment.'],
+'act:joinGroup':['You agree to join the group.','Your agreement is recorded for the Executive.'],
+'act:leaveGroup':['You decline to join the group.','The group is told.'],
+'act:startLine':['Takes you to complete your part of a loan.','You deal with guarantors and documents.'],
+'act:newThread':['Starts a message to the Supervisory Committee.','Write the subject and what happened.'],
+'act:resolveThread':['Marks a complaint as resolved.','The member is told and the thread closes.'],
+'act:readAll':['Marks all notifications as read.','The counter clears.'],
+'act:remind':['Sends a reminder.','The person gets a notification.'],
+'act:arrears':['Checks every loan for late payments.','Late loans are marked Behind or Default and members are not otherwise notified.'],
+'act:verify':['Checks that the audit trail was not altered.','You see a green tick or the line where it broke.'],
+'act:exportAudit':['Downloads the audit trail as a CSV file.','Open it in Excel.'],
+'act:noteStmt':['Adds your note to the month-end statement.','Your note shows to the officers.'],
+'act:submitStmt':['Sends the month-end statement to the committees.','The Treasurer and the Chairman review and close the month.'],
+'act:divPrepare':['Prepares the dividend payout list.','Officers sign the payout (3 of 4).'],
+'act:divApprove':['Signs the dividend payout.','On the third signature the Accountant can pay.'],
+'act:divPay':['Pays the dividend out.','Members’ accounts are credited and receipts are made.'],
+'act:fbOpen':['Opens the feedback form.','Pick a type and describe what happened.'],
+'act:fbCap':['Captures a picture of this screen for your feedback.','It is attached to your report.'],
+'act:fbExport':['Downloads your feedback as a file.','Keep it or send it to the developer.'],
+'act:fbStatus':['Sets the status of this feedback.','The tester is told. Fixed items ask them to confirm.'],
+'act:fbConfirm':['Tells the developer whether the fix worked.','Yes closes it. Not fixed reopens it.'],
+'act:devReport':['Downloads one file for the developer.','Send it to the developer so they can fix the problems.'],
+'act:devClear':['Clears this list.','The list starts again from empty.'],
+'act:noticeEdit':['Edits a published notice.','It is marked as edited.'],
+'act:noticeDel':['Withdraws a notice.','Members no longer see it. It is recorded.'],
+'act:calDel':['Removes your calendar event.','Members no longer see it.'],
+'act:trnState':['Changes a training programme’s state.','Members see the change.'],
+'act:bkStatus':['Marks a bus booking done or cancelled.','The booking list updates.'],
+'act:planStatus':['Marks a planned route done or cancelled.','Planned and actual kilometres update.'],
+'act:drvToggle':['Switches a driver on or off.','Only active drivers can be put on trips.'],
+'act:beOpen':['Edit or void an entry.','Voiding needs a reason and is recorded.'],
+'act:beClose':['Closes this edit box.','Nothing is changed.'],
+'act:qryClose':['Closes the query.','The person is told it is answered.'],
+'act:resetAccess':['Resets a user’s login.','The user sets a new login next time.'],
+'act:endRole':['Ends a role for a user.','Committee roles cannot be ended here, only by the Executive.'],
+'act:clock':['Moves the app’s date forward (trial only).','Use it to test due dates and arrears.'],
+'act:genExp':['Adds sample expenses (trial only).','You can edit or delete them.'],
+'act:helperPeople':['Adds sample members, officers and activity.','Use it to see every window with data.'],
+'act:drSample':['Downloads a sample file (trial only).','Upload it to try matching.'],
+'act:samplePayout':['Downloads a sample transfer advice (trial only).','Use it to practise recording a payout.'],
+'act:sampleAttach':['Attaches a sample document to the loan (trial only).','The loan can move on.'],
+'act:rf':['Filters the list by status.','The list shows only that status.'],
+'act:bs':['Switches to another section of this screen.','The section changes.'],
+'act:bt':['Switches to another report.','The report changes.'],
+'act:allWin':['Shows all windows (trial only).','Pick one to open.'],
+'act:aiSend':['Sends your question to the team.','The developer will add an answer.'],
+'act:cancelAuth':['Cancels the second-step check.','Nothing is done.'],
+'act:doneEnroll':['Confirms you saved your login.','Goes to login.'],
+'form:setup':['Creates the first Administrator.','Then the Administrator creates the office-bearers.'],
+'form:advise':['Sends advice from the Executive to the Credit Committee.','Credit sees it on the loan page.'],
+'form:backup':['Downloads an encrypted backup.','Keep the file and the passphrase safe.'],
+'form:restore':['Restores everything from a backup.','Switched off while the shared database is connected.'],
+'form:balFix':['Posts a correcting entry to a balance with a reason.','The Accountant posts it. The Executive and Supervisory can see it.'],
+'form:brReq':['Requests the bus.','The Accountant prices it, then the Executive approves.'],
+'form:breakglass':['Asks for 15 minutes of access to one member’s data.','Needs a reason and the second-step code. It is logged.'],
+'form:budSet':['Saves the General Meeting’s budget by line.','All expenses are tied to these lines from now.'],
+'form:calAdd':['Adds an event to the calendar.','Members see it.'],
+'form:chgDo':['Carries out an approved change.','The change is applied and logged.'],
+'form:chgNew':['Proposes a change.','All four officers must sign.'],
+'form:creditVote':['Records your vote on the loan.','3 votes decide the loan.'],
+'form:decideApp':['Admits or declines a membership application.','An admitted member goes to onboarding.'],
+'form:disburse':['Confirms the payout with method and reference.','The member confirms receipt.'],
+'form:divDeclare':['Declares the dividend rate with the General Meeting date.','Then prepare the list, sign, and pay.'],
+'form:drNew':['Adds a request for a data file for a month.','Upload the file when it arrives.'],
+'form:drUp':['Uploads the file for that request.','Lines are matched to members.'],
+'form:editMember':['Saves changes to a member’s details.','The member is notified.'],
+'form:erase':['Erases all data in this browser.','Switched off while the shared database is connected.'],
+'form:eraseTest':['Erases the fake test people only.','Real entries stay.'],
+'form:execSign':['Signs as an Executive officer.','3 of 4 signatures move it on. You cannot sign your own.'],
+'form:expNew':['Raises an expense voucher.','Officers sign it (3 of 4). Over-budget lines are held and a supplementary request starts.'],
+'form:fbImport':['Adds feedback from a file a tester sent.','It appears in the inbox.'],
+'form:fbReply':['Sends your reply.','The other person is notified.'],
+'form:fbQuick':['Sends your feedback to the developer.','You see the reply on the Feedback screen.'],
+'form:findLoan':['Finds a loan by its number.','The loan opens.'],
+'form:gDrop':['Drops a guarantor with a message to the member.','The member is told to pick another guarantor.'],
+'form:genData':['Creates fake test people (trial only).','Use them to try every window.'],
+'form:groupDecide':['Ratifies or declines the group.','The group and its members are told.'],
+'form:loanMsg':['Sends a message on the loan.','The other offices see it on the loan page.'],
+'form:mdUp':['Sends a document to the Accountant or Credit Committee.','They open it and mark it received.'],
+'form:mgrDecide':['Sends the loan to the Credit Committee or returns it.','Credit votes, or the member fixes what you asked.'],
+'form:newGroup':['Proposes a group.','Members agree, then the Executive ratifies.'],
+'form:newThread':['Sends a confidential complaint to the Supervisory Committee.','They reply on this screen.'],
+'form:newUser':['Creates a user with roles.','The user sets their login.'],
+'form:notice':['Publishes a notice to every member.','Everyone gets a notification.'],
+'form:qrNew':['Starts a quarterly report draft.','Add findings and recommendations, then issue it.'],
+'form:qryNew':['Sends a query to someone.','They answer on their Home. You follow up or close it.'],
+'form:ratify':['Records that Management ratified the loan with a resolution reference.','The loan can go to payout.'],
+'form:receipt':['Posts a receipt for money received.','It posts at once and the member gets the receipt. No approval is needed.'],
+'form:repay':['Posts a loan repayment.','A receipt is issued and the balance updates after approval.'],
+'form:resAdd':['Records a resolution in the register.','It is numbered and cannot be edited.'],
+'form:sampleDoc':['Makes a sample document (trial only).','Download it and attach it where needed.'],
+'form:seatNew':['Sends a committee seat change to the officers.','Any 3 of 4 sign and the seat changes.'],
+'form:seatSign':['Signs the seat change.','On the third signature the new member takes the seat.'],
+'form:seedBus':['Adds sample bus records (trial only).','Use them to see the Bus tab.'],
+'form:seedDemo':['Adds sample activity (trial only).','Use it to see busy screens.'],
+'form:seedPlan':['Adds sample budget and plans (trial only).','Edit them in the System tab.'],
+'form:setPayAcct':['Saves where you want to be paid.','Confirm it again when your payout is next in the queue.'],
+'form:setRule':['Reviews and saves a rule change.','It needs the General Meeting resolution reference and is logged.'],
+'form:supPayslip':['Asks the Accountant to let Supervisory open a payslip.','If allowed you can open it for 48 hours.'],
+'form:suppAsk':['Asks the Executive for more money on a used-up budget line.','The Executive takes it to the General Meeting.'],
+'form:suppSend':['Takes a supplementary request to the General Meeting.','An officer records the meeting’s decision.'],
+'form:suppSgm':['Records the General Meeting’s decision.','Approved: held vouchers go for signing. Declined: they are rejected.'],
+'form:trAbsent':['Records the Treasurer as absent.','The other three officers can close the month.'],
+'form:trialFig':['Sets sample figures for a member (trial only).','Use it to test limits.'],
+'form:trnAdd':['Publishes a training programme.','Members see it and get a notification.'],
+'form:vPub':['Publishes a file to members.','It appears under Training and awareness.'],
+'form:vSend':['Sends a file to the Accountant for filing.','The Accountant files it.'],
+'form:vUp':['Adds a file to your committee’s vault.','Only your committee and Supervisory can open it.'],
+'form:gSign':['Signs for the group.','Everyone must sign for the loan to proceed.'],
+'form:appeal':['Appeals a declined loan.','Management decides the appeal.']};
+const SKIP=new Set(['act:nav','act:hBack','act:hFwd','act:homeBtn','act:logout','act:aiOpen','act:aiClose','act:aiLang','act:aiChip','act:aiGo','act:aiRate','act:pickWin','act:chooseRole','act:demoAs','act:pub','act:refreshHint']);
+const GEN={Approve:'Records your approval.',Decline:'Records that you decline. A reason is usually needed.',Sign:'Adds your signature.',Send:'Sends it to the person or office named.',Save:'Saves what you typed.',Open:'Opens it.',Close:'Closes it.',Cancel:'Cancels it.',Remove:'Removes it.',Publish:'Publishes it so others can see.',Download:'Saves a file to your device.',Upload:'Sends the file you chose.',Add:'Adds it to the list.',Post:'Records the entry. A second approval may be needed.',Edit:'Lets you change it.',Reset:'Resets it.'};
+const gen=l=>{const w=(l||'').split(/\s+/)[0].replace(/[^A-Za-z]/g,'');return GEN[w]||GEN[w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()]||null};
+const LBL=e=>(e.innerText||e.getAttribute('aria-label')||'').replace(/\s+/g,' ').trim();
+function items(){const app=document.getElementById('app');if(!app)return[];const seen=new Map();
+ app.querySelectorAll('[data-act],form[data-form]').forEach(e=>{let k,l;if(e.dataset.act){k='act:'+e.dataset.act;l=LBL(e)}else{k='form:'+e.dataset.form;const b=e.querySelector('button:not([type=button])');l=b?LBL(b):''}
+  if(SKIP.has(k)||!l)return;const x=seen.get(k);if(x)x.n++;else seen.set(k,{k,l,n:1})});
+ return[...seen.values()]}
+const miss=new Set();
+const logMiss=(q)=>{try{const key=q.toLowerCase();if(miss.has(key))return;miss.add(key);S.aiMiss=S.aiMiss||[];if(!S.aiMiss.some(a=>a.key===key)){S.aiMiss.push({id:'g'+Math.abs([...key].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7)).toString(36),key,q,n:1,t:Date.now(),role:ui.role||'public'});save()}}catch(e){}};
+const view=()=>{if(!ui.uid)return ui.pub||'home';return ui.view};
+const screenInfo=()=>{const v=view(),r=ui.role||'',h=(document.querySelector('#app h1')||{}).innerText||'';
+ let s=SC[v+'@'+r]||SC[v]||null,extra='';
+ if(v==='loan'){try{const l=L(ui.loanId),st=LS[l.status];if(st){extra='This loan: '+st[0]+' Who acts: '+st[1]+'. Next: '+st[2]+(ACTOR[l.status]===r?'\nThis stage is yours.':'')}}catch(e){}}
+ return{v,r,h:h.trim(),s,extra}};
+function screenGuide(){const i=screenInfo(),its=items();
+ let t='📍 '+(i.h||'This screen')+'\n';
+ if(i.s)t+=i.s[0]+'\n\nWhat to do here: '+i.s[1]+'\n\nWhat happens next: '+i.s[2];else t+='I do not have a written guide for this screen yet.';
+ if(i.extra)t+='\n\n'+i.extra;
+ if(its.length){t+='\n\nButtons you can see here:';its.slice(0,12).forEach(x=>{const b=BT[x.k];let w,n;if(b){w=b[0];n=b[1]}else{w=gen(x.l)||'It does what its name says on this screen.';n='';logMiss('button '+x.k+' “'+x.l+'” on '+(i.r||'public')+'/'+i.v)}
+  t+='\n• “'+x.l+'”'+(x.n>1?' (on '+x.n+' rows)':'')+' — '+w+(n?' Then: '+n:'')});if(its.length>12)t+='\n…and '+(its.length-12)+' more. Ask me about any button by its name.'}
+ else t+='\n\nThere are no action buttons on this screen. It is for reading.';
+ return t}
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function buttonAnswer(q){const m=q.match(/(?:what(?:'s| is| does| do)?|explain|tell me about|how does)\s+(?:the\s+|this\s+)?["“'‘]?(.+?)["”'’]?\s*(?:button|do|does|mean|for)?\s*\??$/i);if(!m)return null;const term=norm(m[1]);if(term.length<3)return null;
+ const its=items();let hit=its.find(x=>norm(x.l)===term)||its.find(x=>norm(x.l).includes(term)||(norm(x.l).length>=4&&term.includes(norm(x.l))));
+ if(!hit){for(const k in BT){const lab=norm(k.replace(/^[a-z]+:/,'').replace(/([A-Z])/g,' $1'));if(lab===term){hit={k,l:m[1],n:1};break}}}
+ if(!hit)return null;const b=BT[hit.k];
+ return{text:'“'+hit.l+'”\n'+(b?b[0]+(b[1]?'\nWhat to expect next: '+b[1]:''):(gen(hit.l)||'It does what its name says on this screen.')+'\nI do not have a longer explanation for this button yet, so I have noted it for the developer.'),unknown:false,ref:''}}
+function navAnswer(q){if(!/(where|how).*(find|get to|go to|open|see|reach)|take me|go to|navigate|show me/i.test(q))return null;
+ const tabs=ui.uid?(CV.TABS[ui.role]||[]).concat(['policy','feedback']):[];const t=norm(q);let best=null,bs=0;
+ for(const k of tabs){const lab=norm(String(TN[k]||k).replace(/^[^a-zA-Z]+/,''));if(!lab)continue;const parts=lab.split(' ').filter(w=>w.length>2);let s=t.includes(lab)?5:0;parts.forEach(w=>{if(new RegExp('\\b'+w).test(t))s+=1});if(s>bs){bs=s;best=k}}
+ if(!best||bs<1)return null;const lab=String(TN[best]||best).replace(/^[^a-zA-Z]+/,'');
+ const sc=SC[best+'@'+ui.role]||SC[best];
+ return{text:'“'+lab+'” is in your menu at the top of the screen.'+(sc?'\n'+sc[0]+'\nWhat to do there: '+sc[1]:''),go:best,ref:''}}
+const SCREENQ=/(this|the|current)\s+(screen|page|window|tab)|where am i|what can i do (here|on)|what (do|should) i do (here|now|next)|help me (here|with this|on this)|(buttons|options) (are )?(here|on)|guide me|walk me through|what next\b|what now\b|how do i use this/i;
+const _as2=assist;
+assist=function(q){const raw=String(q||'').trim();
+ try{if(SCREENQ.test(raw)){return{text:screenGuide(),ref:''}}
+  const b=buttonAnswer(raw);if(b)return b;
+  const n=navAnswer(raw);if(n)return n}catch(e){}
+ return _as2(q)};
+try{SUG.unshift('What can I do on this screen?')}catch(e){}
+window.CVGUIDE={SC,LS,BT,items,screenGuide};
+})();
+</script>
+<script>
+/* ================= v13.37: feedback routing, delivery receipts, instant alerts ================= */
+(()=>{
+const BASET=document.title,SEEN='cv13fbseen';
+const refOf=x=>'FB-'+String(x.id).slice(0,4).toUpperCase();
+const seenMap=()=>{try{return JSON.parse(localStorage.getItem(SEEN)||'{}')}catch(e){return{}}};
+const setSeen=m=>{try{localStorage.setItem(SEEN,JSON.stringify(m))}catch(e){}};
+const maxT=x=>(x.msgs||[]).reduce((a,m)=>Math.max(a,m.t||0),0);
+const mineItems=()=>S.feedback.filter(x=>x.did===DEV()||(ui.uid&&x.uid===ui.uid)).sort((a,b)=>b.t-a.t);
+/* messages the sender has not read yet: developer replies and status notes (never the delivery notice itself) */
+function unseen(){if(ui.role==='admin')return[];const sm=seenMap();
+ return mineItems().filter(x=>(x.msgs||[]).some(m=>m.k!=='ack'&&(m.from==='admin'||(m.from==='system'&&x.did===DEV()))&&(m.t||0)>(sm[x.id]||0)))}
+/* ---- delivery notice on every report ---- */
+function ack(x){x.did=DEV();x.ref=refOf(x);x.msgs=x.msgs||[];
+ x.msgs.push({from:'system',k:'ack',text:'Delivered to the developer. Reference '+x.ref+'. You will see a message here when it is read, and when the developer replies.',t:NOW()});
+ const sm=seenMap();sm[x.id]=maxT(x);setSeen(sm);
+ if(ui.uid)notify(ui.uid,'Feedback delivered','Reference '+x.ref+'. The developer has it.','notice');
+ toast('✔ Delivered to the developer · reference '+x.ref)}
+const _fq=FORMS.fbQuick;
+FORMS.fbQuick=async function(f,el,fd){const n=S.feedback.length,r=await _fq.call(this,f,el,fd);if(S.feedback.length>n)ack(S.feedback[S.feedback.length-1]);return r};
+FORMS.feedback=FORMS.fbQuick;
+const _as=ACT.aiSend;ACT.aiSend=function(i){const n=S.feedback.length,r=_as.apply(this,arguments);if(S.feedback.length>n)ack(S.feedback[S.feedback.length-1]);return r};
+/* a sender who is not logged in may still reply from the device the report came from */
+const _fr=FORMS.fbReply;
+FORMS.fbReply=async function(f,el){const x=S.feedback.find(a=>a.id===el.dataset.id);
+ if(x&&ui.role!=='admin'&&!x.uid&&x.did===DEV()){const t=String(f.text||'').trim();if(!t)throw new Error('Write your reply.');x.msgs=x.msgs||[];x.msgs.push({from:'user',text:t,t:NOW()});if(x.status==='fixed'||x.status==='closed')x.status='seen';notifyRole('admin','Feedback reply',t.slice(0,80));log('feedback.reply','feedback',x.id);return}
+ return _fr.apply(this,arguments)};
+FORMS.replyFb=FORMS.fbReply;
+/* status changes leave a note in the thread, so they reach the sender's device even when logged out */
+const NOTE={seen:'The developer has read this.',working:'The developer is working on this.',fixed:'Marked as fixed. Please confirm that it works.',wontfix:'Not planned. See the reply for why.',closed:'Closed.'};
+const _st=ACT.fbStatus;ACT.fbStatus=function(id,st){const r=_st.apply(this,arguments);const x=S.feedback.find(a=>a.id===id);
+ if(x&&NOTE[st]){x.msgs=x.msgs||[];const lm=x.msgs[x.msgs.length-1];if(!(lm&&lm.from==='system'&&lm.text===NOTE[st]))x.msgs.push({from:'system',text:NOTE[st],t:NOW()});
+  if(x.uid&&st==='seen')notify(x.uid,'Your feedback was read','Reference '+(x.ref||refOf(x)),'notice')}return r};
+/* opening the inbox is the read receipt */
+const _vf=VW.feedback;
+VW.feedback=function(){if(ui.role==='admin'){let ch=false;S.feedback.forEach(x=>{if(x.status==='new'){x.status='seen';x.msgs=x.msgs||[];x.msgs.push({from:'system',text:NOTE.seen,t:NOW()});if(x.uid)notify(x.uid,'Your feedback was read','Reference '+(x.ref||refOf(x)),'notice');ch=true}});if(ch)setTimeout(save,0)}
+ const h=_vf.apply(this,arguments);return ui.role==='admin'?h+alertCard():h};
+/* how it looks */
+const _fc=fbCard;
+fbCard=function(f,adm){const o0=FST.new[0],o1=FST.seen[0];if(!adm){FST.new[0]='Delivered';FST.seen[0]='Read by the developer'}
+ let h;try{h=_fc(f,adm)}finally{FST.new[0]=o0;FST.seen[0]=o1}
+ (f.msgs||[]).forEach(m=>{if(m.from==='system'){const a='<div class="bub me"><b>Sender</b> <span class="muted small">'+fmt(m.t)+'</span><br>'+esc(m.text)+'</div>';h=h.replace(a,'<div class="bub bot" style="opacity:.85"><b>'+(m.k==='ack'?'✔ Delivered':'Status')+'</b> <span class="muted small">'+fmt(m.t)+'</span><br>'+esc(m.text)+'</div>')}});
+ if(adm&&(f.did||f.ref))h+='<div class="small muted" style="margin:-6px 0 10px 4px">Reference '+esc(f.ref||refOf(f))+' · your reply goes to '+(f.uid&&user(f.uid)?esc(user(f.uid).name)+' and ':'')+'the device it was sent from</div>';
+ return h};
+/* ---- the sender's own list, reachable from any screen ---- */
+ACT.myFb=()=>{ACT.fbClose();const list=mineItems(),sm=seenMap();list.forEach(x=>{sm[x.id]=maxT(x)});setSeen(sm);
+ const d=document.createElement('div');d.className='modal fb';
+ d.innerHTML='<div class="card" role="dialog" aria-modal="true" aria-label="My feedback" style="max-height:88vh;overflow:auto"><h3>My feedback and replies</h3><p class="small muted">Replies are sent back to this device.</p>'+(list.length?list.map(x=>fbCard(x,false)).join(''):'<p class="muted">You have not sent any feedback from this device.</p>')+'<p><button class="btn sec" data-act="fbClose">Close</button></p></div>';document.body.append(d)};
+const _of=openFeedback;
+openFeedback=function(){_of.apply(this,arguments);const f=document.querySelector('.modal.fb form'),n=mineItems().length;if(f&&n){const b=document.createElement('button');b.type='button';b.className='btn sm sec';b.dataset.act='myFb';b.textContent='My feedback and replies ('+n+')';f.parentNode.insertBefore(b,f)}};
+/* ---- instant alerts: toast, sound, tab title, and a browser notification when the tab is in the background ---- */
+const beep=()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.05;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{try{o.stop();c.close()}catch(e){}},180)}catch(e){}};
+const ntf=()=>ui.uid?S.notes.filter(x=>x.to===ui.uid&&!x.read):[];
+function bar(n){let b=document.getElementById('fbbar');
+ if(!n){if(b)b.remove();return}
+ if(!b){b=document.createElement('button');b.id='fbbar';b.dataset.act='myFb';b.style.cssText='position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:9200;background:#0b5d3b;color:#fff;border:0;border-radius:99px;padding:8px 16px;font:600 14px system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer';document.body.append(b)}
+ b.textContent='💬 The developer replied · Read'}
+function alertNow(){const u=ntf().sort((a,b)=>b.t-a.t)[0],d=unseen()[0];
+ const title=u?u.title:'Message from the developer',body=u?(u.body||''):(d?'Reference '+(d.ref||refOf(d)):'');
+ toast('🔔 '+title+(body?': '+String(body).slice(0,80):''));beep();
+ try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification(title,{body:String(body).slice(0,120)})}catch(e){}}
+let last=null,lastKey=null;
+setInterval(()=>{try{const us=unseen(),n=ntf().length+us.length,key=(ui.uid||'')+'|'+(ui.role||'');
+ bar(us.length);document.title=(n?'('+n+') ':'')+BASET;
+ if(lastKey!==key){lastKey=key;last=n;return}
+ if(n>last)alertNow();last=n}catch(e){}},1500);
+ACT.alertsOn=async()=>{if(!window.Notification)throw new Error('This browser cannot show alerts.');const r=await Notification.requestPermission();toast(r==='granted'?'Alerts are on for this device while the app is open.':'Alerts were not allowed. You can change this in the browser settings.',r!=='granted')};
+function alertCard(){const p=window.Notification?Notification.permission:'unsupported';
+ return '<div class="card"><h3>Instant alerts</h3><p class="small muted">While the app is open on this device you get a sound, a message at the top and a number in the tab title as soon as a tester sends feedback or replies. To also get an alert on your phone when the app is closed, connect the Telegram alert (ask the developer for the one-time setup).</p><p>'+(p==='granted'?'<span class="badge ok">Browser alerts are on</span>':p==='unsupported'?'<span class="muted small">This browser cannot show alerts.</span>':'<button class="btn" data-act="alertsOn">Turn on browser alerts on this device</button>')+'</p></div>'}
+window.CVFB={unseen,mineItems,ack,refOf};
+})();
+
+</script>
+<script>
+/* ================= v13.38: full-board seat votes, supplementary routes, correspondence, group loan flags, defaulter recovery, file view ================= */
+(()=>{
+const BR=['mgmt','credit','edu','sup'];
+const BOARD=()=>S.users.filter(u=>u.pin&&BR.some(r=>(u.roles||[]).includes(r)));
+const elig=s=>BOARD().filter(u=>u.id!==s.out&&u.id!==s.inn);
+const need=s=>Math.floor(elig(s).length/2)+1;
+const canVoteSeat=s=>{const u=U();return !!u&&BR.includes(ui.role)&&elig(s).some(x=>x.id===u.id)};
+const dateIso=()=>new Date(NOW()).toISOString().slice(0,10);
+const roleLbl={manager:'Accountant',mgmt:'Executive',credit:'Credit Committee',sup:'Supervisory Committee',edu:'Education Committee',member:'Member'};
+const notifyBoard=(t,b)=>BR.forEach(r=>notifyRole(r,t,b));
+
+window.CV33={BOARD,need,elig};
+/* ---------- A. committee seats: the full board decides ---------- */
+const _sn=FORMS.seatNew;
+FORMS.seatNew=async function(f){const n=SEATS().length;await _sn.apply(this,arguments);if(SEATS().length>n){const s=SEATS()[SEATS().length-1];s.sigs=[];s.dec=[];
+ ['credit','edu','sup'].forEach(r=>notifyRole(r,'Committee seat change to vote on',COMN[s.com]+': '+(s.out?lname(s.out)+' replaced by ':'')+lname(s.inn)));toast('Sent to the full board to vote. More than half must approve.')}};
+FORMS.seatSign=async(f,el)=>{needRole(...BR);const u=U(),s=SEATS().find(x=>x.id===el.dataset.id);if(!s||s.st!=='open')throw new Error('Not available.');
+ s.dec=s.dec||[];
+ if(f.d==='cancel'){if(s.by!==u.id)throw new Error('Only the officer who proposed it can withdraw it.');s.st='withdrawn';log('seat.withdraw','committee',s.id);return}
+ if(!canVoteSeat(s))throw new Error(s.out===u.id||s.inn===u.id?'You cannot vote on a change about yourself.':'Only members of the Executive, Credit, Education and Supervisory committees vote.');
+ if(s.sigs.some(x=>x.by===u.id)||s.dec.some(x=>x.by===u.id))throw new Error('You have already voted.');
+ if(f.d==='decline'){const why=String(f.note||'').trim();if(why.length<5)throw new Error('Give a reason for declining.');s.dec.push({by:u.id,role:ui.role,note:why,t:NOW()});log('seat.decline','committee',s.id,null,{note:why});
+  const left=elig(s).length-s.sigs.length-s.dec.length;if(s.sigs.length+left<need(s)){s.st='declined';notify(s.by,'Seat change declined','The full board did not approve it.','notice');toast('Declined by the board.')}else toast('Your decline is recorded.');return}
+ const ok=await askCode('Approve the seat change on the '+COMN[s.com],false);if(!ok)return;s.sigs.push({by:u.id,officer:u.officer||roleLbl[ui.role],role:ui.role,t:NOW()});log('seat.sign','committee',s.id,null,{n:s.sigs.length});
+ if(s.sigs.length>=need(s)){const o=s.out?user(s.out):null,n=user(s.inn);if(o){o.roles=o.roles.filter(r=>r!==s.com);if(s.com==='mgmt')o.officer=''}if(!n.roles.includes(s.com))n.roles.push(s.com);if(s.com==='mgmt')n.officer=s.title;s.st='done';s.done=NOW();
+  resAdd({meet:/AGM/i.test(s.ref)?'Annual General Meeting':/SGM/i.test(s.ref)?'Special General Meeting':'Full committee',date:dateIso(),title:COMN[s.com]+': '+(o?o.name+' replaced by ':'')+n.name+(s.title?' as '+s.title:''),text:'Seat change approved by '+s.sigs.length+' of '+elig(s).length+' board members.',minute:s.ref});
+  if(o)notify(o.id,'Your seat on the '+COMN[s.com]+' has ended','Thank you for your service.','notice');notify(n.id,'You are now on the '+COMN[s.com],(s.title?'As '+s.title+'. ':'')+'Log in again to see your new window.','notice');toast('Done. '+n.name+' now sits on the '+COMN[s.com]+'.')}
+ else toast('Approved. '+s.sigs.length+' of '+need(s)+' needed.')};
+const _seatV=VW.seat;
+VW.seat=()=>{let h=_seatV();const cut=h.indexOf('<div class="card"><h3>Seat changes</h3>');if(cut>=0)h=h.slice(0,cut);
+ h=h.replace('Any 3 of the 4 officers sign, with the election resolution reference.','The full board (every member of the Executive, Credit, Education and Supervisory committees) votes, and more than half must approve. Give the election resolution reference.').replace('Send to the officers to sign','Send to the full board to vote');
+ const me=U();
+ const list=SEATS().slice().reverse().map(s=>{s.dec=s.dec||[];const mine=canVoteSeat(s)&&!s.sigs.some(x=>x.by===me.id)&&!s.dec.some(x=>x.by===me.id);
+  return `<div class="cl"><b>${COMN[s.com]}</b>: ${s.out?esc(lname(s.out))+' replaced by ':''}${esc(lname(s.inn))}${s.title?' as '+esc(s.title):''} · ${esc(s.ref)} ${badge(s.st==='open'?'Approved '+s.sigs.length+' of '+need(s)+' needed':s.st==='done'?'Done':s.st==='declined'?'Declined':'Withdrawn',s.st==='done'?'ok':s.st==='open'?'warn':s.st==='declined'?'bad':'info')}
+  ${s.dec.length?`<br><span class="small">Declined by ${s.dec.length}: ${s.dec.map(d=>esc(d.note)).join('; ')}</span>`:''}
+  ${s.st==='open'&&mine?`<form data-form="seatSign" data-id="${s.id}" class="row"><input name="note" placeholder="Reason (needed to decline)"><button class="btn sm" name="d" value="approve">Approve</button><button class="btn sm danger" name="d" value="decline">Decline</button>${s.by===me.id?'<button class="btn sm sec" name="d" value="cancel">Withdraw</button>':''}</form>`:''}</div>`}).join('')||'<p class="muted">None.</p>';
+ return h+`<div class="card"><h3>Seat changes</h3>${list}</div>`};
+['credit','edu'].forEach(r=>addTab(r,'seat','res'));
+const _c33a=counts;counts=()=>{const c=_c33a(),u=U();if(u&&BR.includes(ui.role))c.seat=SEATS().filter(s=>s.st==='open'&&canVoteSeat(s)&&!s.sigs.some(x=>x.by===u.id)&&!(s.dec||[]).some(x=>x.by===u.id)).length;return c};
+
+/* ---------- B. supplementary budget: General Meeting (SGM or AGM) or the full committee ---------- */
+FORMS.suppSend=async(f,el)=>{needRole('mgmt');if(!isOfficer())throw new Error('Only the executive officers send it.');const s=SUPP().find(x=>x.id===el.dataset.id);if(!s||s.status!=='draft')throw new Error('Not available.');
+ const j=String(f.just||'').trim();if(j.length<10)throw new Error('Give the justification first (a sentence).');s.reason=j;s.sentBy=ui.uid;s.sentT=NOW();
+ if(f.route==='committee'){s.status='committee';s.votes=[];s.route='committee';BR.forEach(r=>notifyRole(r,'Supplementary budget to vote on',s.ref+' · '+s.cat+' · '+K(s.amt)));log('supp.committee','budget',s.id,null,{amt:s.amt});toast('Sent to the full committee. More than half must approve.')}
+ else{s.status='sgm';s.route='meeting';log('supp.sgm','budget',s.id,null,{amt:s.amt});toast('Marked as taken to the General Meeting. Record its decision when it is made.')}};
+const heldGo=(s,ap)=>{S.exp.filter(x=>x.supp===s.id&&x.status==='held').forEach(x=>{if(ap){x.status='pending';notifyRole('mgmt','Voucher needs signing',x.voucher+' · '+K(x.amt))}else{x.status='rejected';x.reason='Supplementary budget declined';notify(x.by,'Voucher rejected',x.voucher+': the supplementary budget was declined.')}});notifyRole('manager','Supplementary budget '+(ap?'approved':'declined'),s.ref+' · '+s.cat)};
+FORMS.suppSgm=async(f,el)=>{needRole('mgmt');if(!isOfficer())throw new Error('Only the officers record the General Meeting decision.');const s=SUPP().find(x=>x.id===el.dataset.id);if(!s||s.status!=='sgm')throw new Error('Not with the General Meeting.');if(!String(f.ref||'').trim())throw new Error('Give the resolution reference.');
+ const ap=f.d==='approved',body=f.body==='Annual General Meeting'?'Annual General Meeting':'Special General Meeting';s.status=ap?'approved':'declined';s.decT=NOW();s.sgm=f.ref.trim();s.body=body;
+ resAdd({meet:body,date:dateIso(),title:'Supplementary budget '+s.ref+(ap?' approved':' declined'),text:K(s.amt)+' for '+s.cat+(ap?' approved':' declined')+' by the '+body+'.',minute:f.ref.trim()});log('supp.decide','budget',s.id,null,{ap});heldGo(s,ap);toast('Recorded.')};
+FORMS.suppVote=async(f,el)=>{needRole(...BR);const u=U(),s=SUPP().find(x=>x.id===el.dataset.id);if(!s||s.status!=='committee')throw new Error('Not open for votes.');
+ if(!BOARD().some(x=>x.id===u.id))throw new Error('Only committee members vote.');if(f.d==='decline'&&!String(f.note||'').trim())throw new Error('Give a reason to decline.');
+ s.votes=(s.votes||[]).filter(v=>v.uid!==u.id);s.votes.push({uid:u.id,role:ui.role,v:f.d,note:String(f.note||'').trim(),t:NOW()});log('supp.vote','budget',s.id,null,{v:f.d});
+ const n=BOARD().length,ap=s.votes.filter(v=>v.v==='approve').length,dc=s.votes.filter(v=>v.v==='decline').length;
+ if(ap*2>n){s.status='approved';s.decT=NOW();s.body='Full committee';resAdd({meet:'Full committee',date:dateIso(),title:'Supplementary budget '+s.ref+' approved',text:K(s.amt)+' for '+s.cat+' approved by '+ap+' of '+n+' committee members.',minute:s.ref});heldGo(s,true);toast('Approved by the committee.')}
+ else if(dc*2>=n){s.status='declined';s.decT=NOW();s.body='Full committee';resAdd({meet:'Full committee',date:dateIso(),title:'Supplementary budget '+s.ref+' declined',text:K(s.amt)+' for '+s.cat+' declined by '+dc+' of '+n+' committee members.',minute:s.ref});heldGo(s,false);toast('Declined by the committee.')}
+ else toast('Your vote is recorded.')};
+const _bud33=VW.budget;
+VW.budget=()=>{let h=_bud33();const me=U(),n=BOARD().length;
+ h=h.replace(/<form data-form="suppSend" data-id="([^"]+)" class="row"><input name="just" placeholder="Justification for the SGM" value="([^"]*)" required><button class="btn sm">Take to the General Meeting<\/button><\/form>/g,
+  (m,id,v)=>`<form data-form="suppSend" data-id="${id}" class="row"><input name="just" placeholder="Justification" value="${v}" required><select name="route" aria-label="Who decides"><option value="meeting">General Meeting (SGM or AGM)</option><option value="committee">Full committee (all elected officials)</option></select><button class="btn sm">Send for decision</button></form>`);
+ h=h.replace(/<input name="ref" placeholder="SGM resolution reference" required><button class="btn sm" name="d" value="approved">SGM approved<\/button><button class="btn sm danger" name="d" value="declined">SGM declined<\/button>/g,
+  `<select name="body" aria-label="Which meeting"><option>Special General Meeting</option><option>Annual General Meeting</option></select><input name="ref" placeholder="Resolution reference" required><button class="btn sm" name="d" value="approved">Approved</button><button class="btn sm danger" name="d" value="declined">Declined</button>`);
+ h=h.replace(/Approved by the SGM/g,'Approved').replace(/Declined by the SGM/g,'Declined').replace(/When your budget line is used up, ask the Executive\. The Executive takes it to the Special General Meeting\./g,'When your budget line is used up, ask the Executive. The Executive takes it to a General Meeting (SGM or AGM) or to the full committee of all elected officials.');
+ const vote=SUPP().filter(s=>s.status==='committee').map(s=>{const v=s.votes||[],ap=v.filter(x=>x.v==='approve').length,dc=v.filter(x=>x.v==='decline').length,my=v.find(x=>x.uid===me.id),can=BR.includes(ui.role)&&BOARD().some(x=>x.id===me.id);
+  return `<div class="cl"><b>${esc(s.ref)}</b> · ${esc(s.cat)} · ${K(s.amt)} ${badge('Full committee vote: '+ap+' approve, '+dc+' decline, '+n+' members; more than half must approve','warn')}<br><span class="small">${esc(s.reason||'')}</span>${can?`<form data-form="suppVote" data-id="${s.id}" class="row"><input name="note" placeholder="Comment (needed to decline)"><button class="btn sm" name="d" value="approve">Approve</button><button class="btn sm danger" name="d" value="decline">Decline</button>${my?'<span class="small muted">You voted '+esc(my.v)+'. You can change it.</span>':''}</form>`:''}</div>`}).join('');
+ return h+(vote?`<div class="card"><h3>Supplementary budgets waiting for the full committee</h3>${vote}</div>`:'')};
+const _c33b=counts;counts=()=>{const c=_c33b(),u=U();if(u&&BR.includes(ui.role)){const open=SUPP().filter(s=>s.status==='committee'&&!(s.votes||[]).some(v=>v.uid===u.id)).length;c.budget=(c.budget||0)+open}return c};
+
+/* ---------- C. correspondence: messages and documents to the right office, two ways ---------- */
+const CORR=()=>S.corr||(S.corr=[]);
+const DEST=['manager','mgmt','credit','sup','edu'];
+const wr=()=>ui.role&&ui.role!=='admin';
+const seeThread=t=>{const u=U();return !!u&&ui.role!=='admin'&&(t.by===u.id||t.toRole===ui.role||(t.fromRole!=='member'&&t.fromRole===ui.role))};
+const lastT=t=>t.msgs.reduce((a,m)=>Math.max(a,m.t),0);
+const unreadT=t=>{const u=U();if(!u)return false;const rt=(t.read||{})[u.id]||0;return t.msgs.some(m=>m.by!==u.id&&m.t>rt)};
+const touch=t=>{const u=U();t.read=t.read||{};t.read[u.id]=NOW()};
+const fileOf=async(fd)=>{const file=fd&&fd.get&&fd.get('file');if(!file||!file.size)return null;const data=await readAny(file,400*1024,/\.(pdf|docx|jpe?g|png)$/i);return{name:file.name,data}};
+const pingOthers=(t,msg)=>{const u=U(),who=lname(u.id),title='Message: '+t.subj,body=who+' ('+roleLbl[ui.role]+'): '+String(msg.text).slice(0,80);
+ if(ui.role===t.toRole&&t.by!==u.id)notify(t.by,title,body,'notice');
+ if(ui.role===t.toRole&&t.fromRole!=='member')notifyRole(t.fromRole,title,body);
+ if(ui.role!==t.toRole)notifyRole(t.toRole,title,body)};
+FORMS.corrNew=async(f,el,fd)=>{if(!wr()||!ui.uid)throw new Error('That is not allowed for your role.');const to=f.to,subj=String(f.subj||'').trim(),text=String(f.text||'').trim();
+ if(!DEST.includes(to))throw new Error('Choose who this goes to.');if(to===ui.role)throw new Error('Choose another office. You are in that office already.');if(subj.length<3)throw new Error('Give it a subject.');if(text.length<2)throw new Error('Write your message.');
+ const file=await fileOf(fd);S.seq.co=(S.seq.co||0)+1;const t={id:uid(),ref:'CO-'+String(S.seq.co).padStart(4,'0'),t:NOW(),by:ui.uid,fromRole:ui.role,toRole:to,subj,status:'open',read:{},msgs:[]};
+ const m={id:uid(),by:ui.uid,role:ui.role,text,t:NOW()};if(file)m.file=file;t.msgs.push(m);touch(t);CORR().push(t);log('corr.new','correspondence',t.id,null,{to,file:!!file});pingOthers(t,m);ui.corrOpen=t.id;toast('Sent to the '+roleLbl[to]+'. Reference '+t.ref+'.')};
+FORMS.corrReply=async(f,el,fd)=>{const t=CORR().find(x=>x.id===el.dataset.id);if(!t||!seeThread(t))throw new Error('Not available.');const text=String(f.text||'').trim();const file=await fileOf(fd);if(text.length<1&&!file)throw new Error('Write a reply or attach a document.');
+ const m={id:uid(),by:ui.uid,role:ui.role,text:text||'(document attached)',t:NOW()};if(file)m.file=file;t.msgs.push(m);t.status='open';touch(t);log('corr.reply','correspondence',t.id,null,{file:!!file});pingOthers(t,m);toast('Sent.')};
+ACT.corrOpen=id=>{const t=CORR().find(x=>x.id===id);if(!t||!seeThread(t))throw new Error('Not available.');ui.corrOpen=id;touch(t);log('view','correspondence',t.id)};
+ACT.corrBack=()=>{ui.corrOpen=null};
+ACT.corrClose=id=>{const t=CORR().find(x=>x.id===id);if(!t||!seeThread(t))throw new Error('Not available.');t.status=t.status==='closed'?'open':'closed';log('corr.'+t.status,'correspondence',t.id)};
+ACT.corrFile=async(id,mid)=>{const t=CORR().find(x=>x.id===id);if(!t||!seeThread(t))throw new Error('You cannot open this document.');const m=t.msgs.find(x=>x.id===mid);if(!m||!m.file)return;log('view','correspondence',t.id,null,{file:m.file.name});await saveBlobUrl(m.file.data,m.file.name)};
+const dests=()=>DEST.filter(r=>r!==ui.role);
+function corrV(){const u=U(),mine=CORR().filter(seeThread).sort((a,b)=>lastT(b)-lastT(a)),t=mine.find(x=>x.id===ui.corrOpen);
+ const form=`<div class="card"><h3>New message or document</h3><form data-form="corrNew"><div class="row"><div><label for="co_to">Send to</label><select id="co_to" name="to">${dests().map(r=>`<option value="${r}">${roleLbl[r]}</option>`).join('')}</select></div><div>${fld('subj','Subject','text','required')}</div></div><label for="co_tx">Message</label><textarea id="co_tx" name="text" rows="3" required></textarea><label for="co_f">Attach a document (PDF, JPG, PNG or Word, under 400 KB)</label><input id="co_f" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx"><button class="btn">Send</button></form><p class="small muted">The office you choose sees it straight away and replies here. Everything is kept with a reference.</p></div>`;
+ if(t){touch(t);const side=t.by===u.id||t.fromRole===ui.role?roleLbl[t.toRole]:(t.fromRole==='member'?lname(t.by):roleLbl[t.fromRole]);
+  return `<button class="btn sec sm" data-act="corrBack">← All correspondence</button><h1>${esc(t.subj)} ${badge(t.status==='open'?'Open':'Closed',t.status==='open'?'warn':'info')}</h1><p class="small muted">${esc(t.ref)} · ${esc(lname(t.by))} (${esc(roleLbl[t.fromRole])}) to the ${esc(roleLbl[t.toRole])} · talking with ${esc(side)}</p>
+  <div class="card">${t.msgs.map(m=>`<div class="bub ${m.by===u.id?'me':'bot'}"><b>${esc(lname(m.by))}</b> <span class="muted small">${esc(roleLbl[m.role]||'')} · ${fmt(m.t)}</span><br>${esc(m.text)}${m.file?`<br><button class="btn sm sec" data-act="corrFile" data-a="${t.id}" data-b="${m.id}">📎 ${esc(m.file.name)}</button>`:''}</div>`).join('')}</div>
+  <div class="card"><form data-form="corrReply" data-id="${t.id}"><label for="cr_t">Reply</label><textarea id="cr_t" name="text" rows="2"></textarea><label for="cr_f">Attach a document (optional)</label><input id="cr_f" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.docx"><button class="btn">Send reply</button> <button type="button" class="btn sec" data-act="corrClose" data-a="${t.id}">${t.status==='open'?'Close this thread':'Reopen'}</button></form></div>`}
+ return `<h1>Correspondence</h1>${form}<div class="card"><h3>Your messages</h3>${mine.map(x=>`<div class="cl"><b>${esc(x.subj)}</b> ${unreadT(x)?badge('New','warn'):''} ${badge(x.status==='open'?'Open':'Closed',x.status==='open'?'info':'ok')}<br><span class="small muted">${esc(x.ref)} · ${esc(roleLbl[x.fromRole])} to ${esc(roleLbl[x.toRole])} · last ${fmt(lastT(x))} · ${x.msgs.length} message(s)</span> <button class="btn sm sec" data-act="corrOpen" data-a="${x.id}">Open</button></div>`).join('')||'<p class="muted">Nothing yet.</p>'}</div>`}
+TN.corr='✉️ Correspondence';VW.corr=corrV;
+['member','manager','credit','mgmt','edu','sup'].forEach(r=>addTab(r,'corr','home'));
+const _c33c=counts;counts=()=>{const c=_c33c();if(U()&&wr())c.corr=CORR().filter(t=>seeThread(t)&&unreadT(t)).length;return c};
+
+/* ---------- D. group loans: a non-compliant member goes back to the group ---------- */
+const GL=id=>S.gloans.find(x=>x.id===id);
+const grp=gl=>S.groups.find(x=>x.id===gl.gid);
+const flagLine=(gl,line,reason,role)=>{line.flag={t:NOW(),role,reason,st:'open',by:ui.uid||''};const g=grp(gl);(g?g.members:[]).forEach(m=>notify(m.mid,'Group loan: one member needs a decision',(g?g.name+': ':'')+lname(line.mid)+' does not meet the requirements ('+reason+'). The Chair and members decide whether to pick another member or correct the amounts.','notice'));log('gloan.flag','group',gl.gid,null,{who:line.mid,reason})};
+FORMS.glFlag=async(f,el)=>{needRole('manager','credit');const gl=GL(el.dataset.id),line=gl&&gl.lines.find(x=>x.mid===el.dataset.mid);if(!line)throw new Error('Not found.');const why=String(f.reason||'').trim();if(why.length<5)throw new Error('Write what the problem is.');if(line.flag&&line.flag.st==='open')throw new Error('This member is already under review by the group.');flagLine(gl,line,why,ui.role);toast('Sent back to the group.')};
+FORMS.glResolve=async(f,el)=>{const gl=GL(el.dataset.id),g=gl&&grp(gl);if(!gl||!g)throw new Error('Not found.');const me=g.members.find(m=>m.mid===ui.uid);if(ui.role!=='member'||!me||me.role!=='Chair')throw new Error('Only the Chair of the group decides.');
+ const line=gl.lines.find(x=>x.mid===el.dataset.mid);if(!line||!line.flag||line.flag.st!=='open')throw new Error('Nothing to decide.');
+ const stop=()=>{const ln=line.loanId&&S.loans.find(x=>x.id===line.loanId);if(ln&&['draft','guarantors','manager','credit','returned','declined','appeal'].includes(ln.status)){ln.status='cancelled';hist(ln,'Group changed this line',line.flag.reason)}};
+ if(f.d==='correct'){const a=Number(f.amount),n=Number(f.months)||line.months;if(!(a>0))throw new Error('Enter the corrected amount.');stop();line.amount=a;line.months=n;line.loanId=null;line.flag.st='fixed';line.flag.fix='Corrected to '+K(a)+' over '+n+' months';notify(line.mid,'Your group loan line was corrected','New amount '+K(a)+' over '+n+' months. Open Loans and start it again.','notice')}
+ else if(f.d==='replace'){const nm=user(f.newMid);if(!nm||!g.members.some(m=>m.mid===nm.id&&m.ok))throw new Error('Choose a member of the group who has agreed.');if(gl.lines.some(x=>x.mid===nm.id))throw new Error('That member already has a line.');const a=Number(f.amount)||line.amount,n=Number(f.months)||line.months;stop();gl.lines=gl.lines.filter(x=>x!==line);gl.lines.push({mid:nm.id,amount:a,months:n,loanId:null});notify(nm.id,'Group loan line',g.name+': your part is '+K(a)+'. Open Loans to complete it with your guarantors.','notice');notify(line.mid,'Removed from the group loan',g.name+': the group picked another member.','notice')}
+ else if(f.d==='drop'){if(gl.lines.length<=2)throw new Error('At least two members must take part. Pick a replacement instead.');stop();gl.lines=gl.lines.filter(x=>x!==line);notify(line.mid,'Removed from the group loan',g.name+': the group decided to go on without your line.','notice')}
+ else throw new Error('Choose what the group decides.');
+ if(line.flag)line.flag.st='fixed';log('gloan.resolve','group',g.id,null,{d:f.d,who:line.mid});notifyRole('manager','Group decided',g.name+': '+lname(line.mid)+' ('+f.d+')');notifyRole('credit','Group decided',g.name+': '+lname(line.mid)+' ('+f.d+')');toast('Done. The Accountant and Credit are told.')};
+const _gd=FORMS.gDisburse;FORMS.gDisburse=async function(f,el){const gl=GL(el.dataset.id);if(gl&&gl.lines.some(x=>x.flag&&x.flag.st==='open'))throw new Error('A member of this group is waiting for the group to decide. Do not pay out yet.');return _gd.apply(this,arguments)};
+const _grp33=VW.group;
+VW.group=()=>{let h=_grp33();const u=U(),g=S.groups.find(x=>x.id===ui.grpId);if(!g)return h;const chair=ui.role==='member'&&g.members.some(m=>m.mid===u.id&&m.role==='Chair');const ok=g.members.filter(m=>m.ok);
+ const cards=S.gloans.filter(x=>x.gid===g.id).map(gl=>gl.lines.filter(l=>l.flag).map(l=>{const fl=l.flag;
+  if(fl.st==='open'){return `<div class="card"><h3>⚠ ${esc(lname(l.mid))} does not meet the requirements</h3><p>${esc(fl.reason)} <span class="small muted">(raised by the ${esc(roleLbl[fl.role]||'')}, ${fmt(fl.t)})</span></p>${chair?`<form data-form="glResolve" data-id="${gl.id}" data-mid="${l.mid}"><p class="small">The group decides: correct the figures, pick another member, or go on without this line.</p><div class="row"><div><label>Corrected amount</label><input name="amount" type="number" min="1" value="${l.amount}"></div><div><label>Months</label><input name="months" type="number" min="1" value="${l.months}"></div></div><button class="btn sm" name="d" value="correct">Correct the figures</button><div class="row"><div><label>Or replace with</label><select name="newMid"><option value="">Choose a member</option>${ok.filter(m=>!gl.lines.some(x=>x.mid===m.mid)).map(m=>`<option value="${m.mid}">${esc(lname(m.mid))}</option>`).join('')}</select></div></div><button class="btn sm" name="d" value="replace">Replace this member</button> <button class="btn sm danger" name="d" value="drop">Go on without this line</button></form>`:'<p class="small muted">The Chair is deciding for the group.</p>'}</div>`}
+  return `<div class="card"><p class="small muted">${esc(lname(l.mid))}: ${esc(fl.reason)}. Group decision: ${esc(fl.fix||'settled')}.</p></div>`}).join('')).join('');
+ return h+cards};
+const _loan33=VW.loan;
+VW.loan=()=>{const h=_loan33(),l=S.loans.find(x=>x.id===ui.loanId);if(!l||!l.gl||!['manager','credit'].includes(ui.role))return h;const gl=GL(l.gl),line=gl&&gl.lines.find(x=>x.mid===l.mid);if(!line)return h;
+ if(line.flag&&line.flag.st==='open')return h+`<div class="card"><p>${badge('With the group','warn')} This member was sent back to the group: ${esc(line.flag.reason)}</p></div>`;
+ return h+`<div class="card"><h3>Group loan: this member does not meet the requirements?</h3><form data-form="glFlag" data-id="${gl.id}" data-mid="${l.mid}" class="row"><input name="reason" placeholder="What is wrong (ability to pay, savings, arrears)" required><button class="btn sm danger">Send back to the group</button></form><p class="small muted">The name goes to the group's Chair and members, who decide to correct the figures or pick another member.</p></div>`};
+/* the system flags a line whose loan was declined, so nobody has to remember */
+setInterval(()=>{try{if(!['manager','credit'].includes(ui.role)||!S.gloans)return;S.gloans.forEach(gl=>gl.lines.forEach(line=>{const ln=line.loanId&&S.loans.find(x=>x.id===line.loanId);if(ln&&ln.status==='declined'&&!line.flag){flagLine(gl,line,'The loan line was declined at review','system');if(typeof save==='function')save()}}))}catch(e){}},4000);
+
+/* ---------- E. defaulters only: the Executive sets the recovery period ---------- */
+const lateM=l=>{try{return monthsLate(l)}catch(e){return 0}};
+FORMS.recSet=async(f,el)=>{needRole('mgmt');if(!isOfficer())throw new Error('Only the executive officers set a recovery period.');const l=L(el.dataset.id);if(!l||l.status!=='active')throw new Error('Not an active loan.');if(lateM(l)<P('nplMonths'))throw new Error('A recovery period is only for loans in default ('+P('nplMonths')+' months or more behind). Other loans run as scheduled.');
+ const months=Math.round(Number(f.months));if(!(months>=1&&months<=P('recovMax')))throw new Error('Choose 1 to '+P('recovMax')+' months.');const why=String(f.note||'').trim();if(why.length<5)throw new Error('Write the reason.');
+ l.recov={months,by:ui.uid,t:NOW(),note:why,arrears:Math.min(l.bal,lateM(l)*l.inst),extra:Math.ceil(Math.min(l.bal,lateM(l)*l.inst)/months)};hist(l,'Recovery period set',months+' months. '+why);log('loan.recovery','loan',l.id,null,{months},why);
+ notifyRole('manager','Recovery period set',l.ref+' · '+lname(l.mid)+': arrears over '+months+' months');notify(l.mid,'Recovery plan for your loan','The Executive set '+months+' months to clear your arrears. Your normal instalments continue.','notice');resAdd({meet:'Full committee',date:dateIso(),title:'Recovery period for '+l.ref,text:months+' months to clear arrears for '+lname(l.mid)+'. '+why,minute:l.ref});toast('Recovery period set. The Accountant is told.')};
+const _loan33b=VW.loan;
+VW.loan=()=>{const h=_loan33b(),l=S.loans.find(x=>x.id===ui.loanId);if(!l||l.status!=='active')return h;const m=lateM(l);
+ if(l.recov)return h+`<div class="card"><h3>Recovery plan</h3><p>${l.recov.months} months to clear arrears of ${K(l.recov.arrears)}, about ${K(l.recov.extra)} a month on top of the normal instalment. ${esc(l.recov.note)}</p><p class="small muted">Set by the Executive on ${fmt(l.recov.t)}. Normal loans are not affected.</p></div>`;
+ if(m>=P('nplMonths')&&ui.role==='mgmt'&&isOfficer())return h+`<div class="card"><h3>This loan is in default (${m} months behind)</h3><form data-form="recSet" data-id="${l.id}"><div class="row"><div>${fld('months','Months to clear the arrears','number','min="1" max="60" required value="3"')}</div><div>${fld('note','Reason and arrangement','text','required')}</div></div><button class="btn">Set the recovery period</button></form><p class="small muted">Only defaulters get a recovery period. Every other loan runs as scheduled.</p></div>`;
+ return h};
+
+/* ---------- F. the Executive and Supervisory see every uploaded file in full ---------- */
+const _cod33=canOpenDoc;canOpenDoc=function(d){if(['mgmt','sup'].includes(ui.role)&&U()&&S.dr.some(x=>x.docId===d.id))return true;return _cod33(d)};
+VW.dataro=()=>{needRole('mgmt','sup');const rs=S.dr.slice().reverse();
+ return `<h1>Data files</h1><div class="card"><p class="small muted">Payroll, bank and M-Pesa files as the Accountant received them, line by line. You see everything and nothing here can be changed or approved. The Accountant decides and posts.</p></div>
+ ${rs.map(d=>{let r=null;try{r=d.kind==='payroll'&&d.rows?recon(d):null}catch(e){}let body='';if(r&&!r.err)body=reconHTML(d,r);else if(r&&r.err)body=`<p class="badge bad">${esc(r.err)}</p>`;if((d.kind==='bank'||d.kind==='mpesa')&&d.rows){try{body+=stmtHTML(d)}catch(e){}}
+  body=body.replace(/<form[\s\S]*?<\/form>/g,'');
+  return `<div class="card"><b>${esc(DRK[d.kind])}</b> · ${esc(d.period)} ${badge(d.status==='requested'?'Waiting for the file':d.status==='received'?'Received':'Posted',d.status==='reconciled'?'ok':d.status==='received'?'info':'warn')}${d.note?`<br><span class="muted small">${esc(d.note)}</span>`:''}${d.docId?`<p class="small">File: ${esc(d.fileName)} (${fmt(d.recv)}) <button class="btn sm sec" data-act="getDoc" data-a="${d.docId}">Open the file</button></p>`:''}${body}</div>`}).join('')||'<div class="card"><p class="muted">No files yet.</p></div>'}`};
+TN.dataro='🗂 Data files';['mgmt','sup'].forEach(r=>addTab(r,'dataro','books'));
+
+/* ---------- G. the assistant knows the new screens and buttons ---------- */
+try{const G=window.CVGUIDE;if(G){
+ G.SC.corr=['Correspondence: messages and documents between offices, two ways.','Choose who it goes to (Accountant, Executive, Credit, Supervisory or Education), write a subject and a message, attach a document if needed, and send. Open a thread to read replies and answer.','The office you wrote to sees it at once and replies in the same thread. Either side can close it, and a new reply reopens it.'];
+ G.SC.dataro=['Data files, read-only: every payroll, bank and M-Pesa file in full.','Read the lines and open the original file. Nothing here can be changed or approved.','The Accountant decides and posts. If something looks wrong, write to the Accountant under Correspondence.'];
+ G.SC.seat=['Committee seats: who sits on each committee, and changes of seat.','Officers propose a change with the election reference. Every board member can then approve or decline, and a decline needs a reason.','More than half of the board approves and the seat changes hands. Both people are told.'];
+ Object.assign(G.BT,{'form:corrNew':['Sends a new message, with an optional document, to the office you chose.','Choose the office, write the subject and message, attach a file if you need to, then tap Send.','The office is told at once and replies in the thread.'],
+ 'form:corrReply':['Sends your reply in this thread.','Write a reply or attach a document, then tap Send reply.','The other side is told and can answer.'],
+ 'act:corrOpen':['Opens this thread.','Read the messages and reply.','Opening it marks it as read.'],'act:corrBack':['Back to the list of correspondence.','Tap it to go back.','Nothing is changed.'],
+ 'act:corrClose':['Closes or reopens the thread.','Close it when the matter is finished.','A new reply reopens it.'],'act:corrFile':['Downloads the attached document.','Tap to save it.','Only the two offices in the thread can open it.'],
+ 'form:glFlag':['Sends a group-loan member back to the group because they do not meet the requirements.','Write what is wrong, then tap Send back to the group.','The Chair and the members decide whether to correct the figures or pick another member. Payout waits.'],
+ 'form:glResolve':['The group decides what to do about the flagged member.','Correct the figures, replace the member, or go on without them.','The Accountant and Credit are told and the loan lines carry on.'],
+ 'form:recSet':['Sets the recovery period for a loan in default.','Choose how many months the arrears are cleared over and write the reason.','The Accountant collects it. Only defaulters get this; other loans run as scheduled.'],
+ 'form:suppSend':['Sends the supplementary budget request for a decision.','Write the justification and choose a General Meeting (SGM or AGM) or the full committee.','The General Meeting decision is recorded by an officer; the full committee votes in the app.'],
+ 'form:suppVote':['Your vote on a supplementary budget.','Approve, or decline with a reason.','More than half of the committee approving passes it and releases the held vouchers.'],
+ 'form:seatSign':['Your vote on a committee seat change.','Approve, or decline with a reason.','More than half of the board approving changes the seat.']})}}catch(e){}
+})();
+
+/* ================= v13.39: Sokomoto name, member statements, reminders, NPL, tokens, awards, interest, registers ================= */
+(()=>{
+const MEMR=u=>u.roles&&u.roles.includes('member')&&!u.ended&&!u.roles.includes('admin');
+const members=()=>S.users.filter(MEMR).sort((a,b)=>String(a.memberNo||'').localeCompare(String(b.memberNo||''),undefined,{numeric:true}));
+const memLbl=u=>u.name+(u.memberNo?' ('+u.memberNo+')':'');
+const yrOfT=t=>new Date(t).getFullYear();
+const NOWY=()=>yrOfT(NOW());
+const card=(h,b,cls)=>`<div class="card${cls?' '+cls:''}"><h3>${h}</h3>${b}</div>`;
+const table=(head,rows,empty)=>rows.length?`<div class="tw"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.join('')}</table></div>`:`<p class="muted">${empty||'Nothing yet.'}</p>`;
+const tr=cells=>'<tr>'+cells.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+const STAFF=['manager','mgmt','credit','sup'];
+const ROLEL={manager:'Accountant',mgmt:'Executive',credit:'Credit Committee',sup:'Supervisory Committee',edu:'Education Committee',member:'Member'};
+
+/* ---------- 1. the trial society is called Sokomoto ---------- */
+try{if(S&&S.sacco&&(!S.sacco.name||/rivabot/i.test(S.sacco.name))){S.sacco.name='Sokomoto'}}catch(e){}
+FORMS.saccoRename=async f=>{needRole('admin');const n=String(f.name||'').trim();if(n.length<2)throw new Error('Enter the society name.');const o=S.sacco.name;S.sacco.name=n;log('sacco.rename','system','',{name:o},{name:n},f.why||'');toast('The society is now called '+n+'.')};
+const _sys34=VW.system;
+VW.system=()=>{const h=_sys34();if(ui.role!=='admin')return h;return h+card('Society name',`<p class="small muted">The trial runs under the name Sokomoto. When the real name is given, change it here. It shows in the header and on messages.</p><form data-form="saccoRename" class="row"><div>${fld('name','Society name','text','required value="'+esc(S.sacco.name||'')+'"')}</div><button class="btn sm">Save the name</button></form>`)};
+
+/* ---------- 2. footprints are shown to a member only while a loan is in progress; the audit trail is always kept ---------- */
+const inProgress=()=>{const u=U();return !!u&&S.loans.some(l=>l.mid===u.id&&OPEN.includes(l.status))};
+addTab('member','stmt','loans');addTab('member','amb','groups');
+const memTabs=TABS.member.slice();
+Object.defineProperty(TABS,'member',{configurable:true,enumerable:true,get(){return memTabs.filter(t=>t!=='mylog'||inProgress())},set(v){memTabs.length=0;v.forEach(x=>memTabs.push(x))}});
+const _mylog34=VW.mylog;
+VW.mylog=()=>{if(ui.role==='member'&&!inProgress())return '<h1>My footprints</h1>'+card('Nothing to show','<p class="muted">Your footprints appear here only while a loan application of yours is being handled. Every action is still recorded for audit.</p>');return _mylog34()};
+
+/* ---------- 3. the assistant answers in English only, and fits small and older phones ---------- */
+try{SW_HINT.test=()=>false}catch(e){}
+ACT.aiLang=()=>{ui.chat.lang='en'};
+{const st=document.createElement('style');st.textContent='[data-act="aiLang"]{display:none!important}.chat-in .ch-b{font-size:16px;line-height:1.45}.chat-in input,.chat-in textarea,.chat-in button{font-size:16px;min-height:44px}@media (max-width:480px){.chat-in{width:100vw!important;max-width:100vw!important;left:0!important;right:0!important;bottom:0!important;border-radius:12px 12px 0 0!important;height:80vh}@supports (height:1dvh){.chat-in{height:80dvh}}}@media print{body.np #app,body.np #hd,body.np #chat,body.np #sbs,body.np .modal{display:none!important}body.np::before{content:"Printing is switched off for statements and exports.";display:block;font:700 18px/1.4 sans-serif;padding:24px}}.nocopy{-webkit-user-select:none;user-select:none}';document.head.append(st)}
+
+/* ---------- 4. arrears: reminders to the member, a copy to the Accountant ---------- */
+const behind=()=>S.loans.filter(l=>l.status==='active'&&monthsLate(l)>=1).map(l=>({l,m:monthsLate(l),owed:Math.min(l.bal,monthsLate(l)*l.inst)}));
+const bandOf=m=>m>=P('nplLoss')?'Loss':m>=P('nplDoubtful')?'Doubtful':'Substandard';
+function remindOne(l,why){const m=monthsLate(l),owed=Math.min(l.bal,m*l.inst);
+ notify(l.mid,'Loan repayment reminder','Your loan '+l.ref+' is '+m+' month'+(m>1?'s':'')+' behind. Please pay '+K(owed)+' now.'+(m>=P('nplMonths')?' The loan is in default. The Executive may set a recovery plan with you.':''),'notice');
+ notifyRole('manager','Reminder sent: '+l.ref,lname(l.mid)+' · '+m+' month(s) behind · '+K(owed)+(why?' · '+why:''));
+ l.lastRemind=NOW();l.nRemind=(l.nRemind||0)+1;log('loan.remind','loan',l.id,null,{m,owed},why||'')}
+ACT.remindLoan=id=>{needRole('manager');const l=L(id);if(!l||l.status!=='active'||monthsLate(l)<1)throw new Error('This loan is not behind.');remindOne(l,'sent by hand');toast('Reminder sent. A copy is in your notifications.')};
+ACT.remindAll=()=>{needRole('manager');const b=behind();if(!b.length)throw new Error('No loan is behind.');b.forEach(x=>remindOne(x.l,'sent by hand'));toast('Reminders sent to '+b.length+' member(s).')};
+setInterval(()=>{try{if(ui.role!=='manager'||!U())return;let n=0;behind().forEach(x=>{if(!x.l.lastRemind||NOW()-x.l.lastRemind>P('remindDays')*864e5){remindOne(x.l,'monthly reminder');n++}});if(n)save()}catch(e){}},6000);
+
+/* ---------- 5. non-performing loans (3 months or more) ---------- */
+const NOTES=()=>S.nplNotes||(S.nplNotes=[]);
+FORMS.nplNote=async(f,el)=>{needRole('manager','credit','mgmt');const l=L(el.dataset.id);if(!l)throw new Error('Not found.');const t=String(f.text||'').trim();if(t.length<3)throw new Error('Write the note.');NOTES().push({id:uid(),loanId:l.id,t:NOW(),by:ui.uid,role:ui.role,text:t});log('npl.note','loan',l.id,null,{len:t.length});toast('Noted.')};
+const totalAssets=()=>{const m=sums(journal(),0,NOW()+864e5);return net(m,'cash')+net(m,'loans')};
+const nplList=()=>behind().filter(x=>x.m>=P('nplMonths')).sort((a,b)=>b.m-a.m);
+function nplV(){const r=ui.role,all=behind(),np=nplList(),act=S.loans.filter(l=>l.status==='active'),book=act.reduce((a,l)=>a+l.bal,0),nb=np.reduce((a,x)=>a+x.l.bal,0);
+ const rem=r==='manager'?card('Loans behind on repayment',`<p class="small muted">Reminders go out automatically every month while a loan stays behind. Each one is copied to you. You can also send them now.</p>${table(['Member','Loan','Behind','Owed now','Last reminder',''],all.map(x=>tr([esc(lname(x.l.mid)),esc(x.l.ref),x.m+' month(s)',K(x.owed),x.l.lastRemind?fmt(x.l.lastRemind)+' ('+(x.l.nRemind||1)+')':'None yet',`<button class="btn sm" data-act="remindLoan" data-a="${x.l.id}">Remind now</button>`])),'No loan is behind.')}${all.length?'<p><button class="btn" data-act="remindAll">Remind all</button></p>':''}`):'';
+ const list=np.map(x=>{const l=x.l,ns=NOTES().filter(n=>n.loanId===l.id).sort((a,b)=>b.t-a.t);return `<div class="cl"><b>${esc(lname(l.mid))}</b> · ${esc(l.ref)} ${badge(bandOf(x.m),x.m>=P('nplLoss')?'bad':'warn')}<br><span class="small">Balance ${K(l.bal)} · ${x.m} months behind · arrears ${K(x.owed)} · instalment ${K(l.inst)}${l.recov?' · recovery plan '+l.recov.months+' months':''}</span><br><span class="small muted">Guarantors: ${(l.g||[]).map(g=>esc(lname(g.mid))).join(', ')||'none'}</span>
+  ${ns.slice(0,3).map(n=>`<div class="small muted">${fmt(n.t)} · ${esc(ROLEL[n.role]||n.role)}: ${esc(n.text)}</div>`).join('')}
+  ${['manager','credit','mgmt'].includes(r)?`<form data-form="nplNote" data-id="${l.id}" class="row"><input name="text" placeholder="Follow-up note"><button class="btn sm">Add note</button></form>`:''}</div>`}).join('');
+ return `<h1>Arrears and non-performing loans</h1>${rem}${card('Non-performing loan portfolio',`<p>${np.length} loan(s) · balance ${K(nb)} · ${book?(Math.round(nb/book*1000)/10):0}% of the outstanding loan book of ${K(book)}.</p><p class="small muted">A loan is non-performing when it is ${P('nplMonths')} months or more behind. Bands are for tracking only: ${P('nplMonths')} to ${P('nplDoubtful')-1} months Substandard, ${P('nplDoubtful')} to ${P('nplLoss')-1} Doubtful, ${P('nplLoss')} and above Loss. The Administrator can change these in Rules.</p>${list||'<p class="muted">No non-performing loans.</p>'}<p><button class="btn sec" data-act="csv" data-a="npl">Download as CSV</button></p>`)}`}
+
+/* ---------- 6. member statement (on screen only), and CSV for auditors ---------- */
+const KD={saving:'Savings deposit',share:'Share purchase',fee:'Fee',loanpay:'Loan repayment',disburse:'Loan paid out',divpay:'Dividend and interest paid'};
+function memRows(mid){let sv=0,sh=0,ln=0;return S.tx.filter(x=>x.mid===mid&&typeof x.amt==='number').sort((a,b)=>a.t-b.t).map(x=>{let a=0,b=0,c=0;if(x.kind==='saving'){a=x.amt;sv+=a}else if(x.kind==='share'){b=x.amt;sh+=b}else if(x.kind==='disburse'){c=x.amt;ln+=c}else if(x.kind==='loanpay'){c=-(x.prin!=null?x.prin:x.amt);ln+=c}
+ const loan=x.loanId?L(x.loanId):null;return{t:x.t,rc:x.receipt||x.ref||'',d:(KD[x.kind]||x.kind)+(loan?' · '+loan.ref:'')+(x.kind==='loanpay'&&x.int!=null?' (interest '+K(x.int)+')':''),amt:x.amt,sv:a,sh:b,ln:c,rsv:sv,rsh:sh,rln:ln}})}
+function memStmt(mid,staff){const m=user(mid);if(!m)return '<p class="muted">Not found.</p>';const rows=memRows(mid),loans=S.loans.filter(l=>l.mid===mid&&!['draft','declined','cancelled'].includes(l.status));
+ return `<div class="nocopy"><div class="card"><h3>${esc(S.sacco.name||'')} · Member statement</h3><p><b>${esc(m.name)}</b>${m.memberNo?' · member no. '+esc(m.memberNo):''} · as at ${fmt(NOW())}</p><div class="grid"><div><label>Savings</label><b>${K(savingsOf(mid))}</b></div><div><label>Shares</label><b>${K(sharesOf(mid))}</b></div><div><label>Loan balance</label><b>${K(outstanding(mid))}</b></div></div></div>
+ ${card('Loans',table(['Loan','Amount','Balance','Instalment','Status'],loans.map(l=>tr([esc(l.ref),K(l.amount),K(l.bal||0),K(l.inst||0),esc(l.status)])),'No loans.'))}
+ ${card('Transactions',table(['Date','Receipt','What','Savings','Shares','Loan','Savings balance','Shares balance','Loan balance'],rows.map(x=>tr([new Date(x.t).toLocaleDateString('en-KE'),esc(x.rc),esc(x.d),x.sv?K(x.sv):'',x.sh?K(x.sh):'',x.ln?K(x.ln):'',K(x.rsv),K(x.rsh),K(x.rln)])),'No transactions yet.'))}
+ <p class="small muted">This statement is for viewing on screen. Printing is switched off. Auditors receive their copy from the Accountant as a CSV file.</p></div>`}
+function stmtTabV(){const u=U();return '<h1>My statement</h1>'+memStmt(u.id,false)}
+const csvCell=v=>{v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvDown=(name,rows)=>{const text='﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+const d10=t=>new Date(t).toISOString().slice(0,10);
+const CSVS={
+ tx:()=>[['Date','Receipt','Member no','Member','Kind','Amount','Reference','Method','Loan'],...S.tx.slice().sort((a,b)=>a.t-b.t).map(x=>{const u=user(x.mid)||{};return[d10(x.t),x.receipt||'',u.memberNo||'',u.name||'',x.kind,x.amt,x.ref||'',x.method||'',x.loanId?(L(x.loanId)||{}).ref:'']})],
+ loans:()=>[['Loan','Member no','Member','Amount','Months','Instalment','Balance','Status','Months behind'],...S.loans.map(l=>{const u=user(l.mid)||{};return[l.ref,u.memberNo||'',u.name||'',l.amount,l.months,l.inst||'',l.bal==null?'':l.bal,l.status,l.status==='active'?monthsLate(l):0]})],
+ npl:()=>[['Loan','Member no','Member','Balance','Months behind','Arrears','Band','Recovery months'],...nplList().map(x=>{const u=user(x.l.mid)||{};return[x.l.ref,u.memberNo||'',u.name||'',x.l.bal,x.m,x.owed,bandOf(x.m),x.l.recov?x.l.recov.months:'']})],
+ borrow:()=>[['Lender','Purpose','Amount','Date','Rate % a year','Resolution','Repaid','Outstanding','Status'],...BORR().map(b=>[b.lender,b.purpose,b.amt,d10(b.t),b.rate,b.res||'',repaidOf(b),b.amt-repaidOf(b),b.amt-repaidOf(b)<=0?'Repaid':'Active'])],
+ tokens:()=>[['No','Date','Kind','Paid to','Amount','Note','Status'],...TOK().map(t=>[t.no,d10(t.t),t.kind,tokWho(t),t.amt,t.note||'',tokSt(t).txt])],
+ res:()=>[['No','Date','Meeting','Resolution','Details','Minute reference'],...RES().map(r=>[r.no,r.date||d10(r.t),r.meet,r.title,r.text||'',r.minute||''])]
+};
+ACT.csv=(k,mid)=>{needRole(...STAFF);if(!['manager','mgmt','sup','credit'].includes(ui.role))throw new Error('Not allowed.');if(k==='stmt'){const m=user(mid);if(!m)throw new Error('Choose a member.');const rows=memRows(mid);csvDown('statement-'+(m.memberNo||m.id)+'.csv',[['Date','Receipt','What','Amount','Savings balance','Shares balance','Loan balance'],...rows.map(x=>[d10(x.t),x.rc,x.d,x.amt,x.rsv,x.rsh,x.rln])]);log('export','statement',mid,null,null,'csv');return}
+ if(!CSVS[k])throw new Error('Unknown export.');csvDown(k+'-'+d10(NOW())+'.csv',CSVS[k]());log('export','report','',null,{k},'csv')};
+ACT.pickStmt=()=>{};
+FORMS.pickStmt=async f=>{ui.stmtMid=f.mid||null};
+function exportV(){const ms=members();const sel=ui.stmtMid&&user(ui.stmtMid);
+ return '<h1>Reports and exports</h1>'+card('Member statement',`<form data-form="pickStmt" class="row"><div><label for="ps_m">Member</label><select id="ps_m" name="mid"><option value="">Choose a member</option>${ms.map(u=>`<option value="${u.id}"${ui.stmtMid===u.id?' selected':''}>${esc(memLbl(u))}</option>`).join('')}</select></div><button class="btn sm">Show</button></form>${sel?`<p><button class="btn sec" data-act="csv" data-a="stmt" data-b="${sel.id}">Download this statement as CSV</button></p>`:''}`)+(sel?memStmt(sel.id,true):'')
+ +card('Files for auditors (CSV)',`<p class="small muted">Each download is recorded in the audit trail.</p><div class="row"><button class="btn sec" data-act="csv" data-a="tx">All transactions</button><button class="btn sec" data-act="csv" data-a="loans">All loans</button><button class="btn sec" data-act="csv" data-a="npl">Non-performing loans</button><button class="btn sec" data-act="csv" data-a="borrow">External borrowing</button><button class="btn sec" data-act="csv" data-a="tokens">Tokens and awards</button><button class="btn sec" data-act="csv" data-a="res">Resolutions</button></div>`)}
+
+/* ---------- 7. tokens, awards and the leaderboards ---------- */
+DEF.nplMonths={v:3,label:'Months behind before a loan counts as non-performing',ref:'Executive decision'};
+DEF.nplDoubtful={v:6,label:'Months behind for the Doubtful band',ref:'Executive decision'};
+DEF.nplLoss={v:12,label:'Months behind for the Loss band',ref:'Executive decision'};
+DEF.remindDays={v:25,label:'Days between arrears reminders to a member',ref:'Executive decision'};
+DEF.borrowRef={v:25,label:'Reference limit for external borrowing (% of total assets)',ref:'Executive decision'};
+DEF.recovMax={v:60,label:'Longest recovery period the Executive may set (months)',ref:'Executive decision'};
+if(!EXPC.includes('Member tokens and awards'))EXPC.push('Member tokens and awards');
+const TOK=()=>S.tok||(S.tok=[]);
+const tokWho=t=>t.mid?lname(t.mid):(t.name||'')+(t.phone?' ('+t.phone+')':'');
+const tokSt=t=>{if(t.st==='paid')return{txt:'Paid '+(t.code||''),cls:'ok'};if(t.expId){const x=S.exp.find(e=>e.id===t.expId);return x?{txt:x.status==='approved'?'Voucher signed, record the M-Pesa code':'Voucher '+x.voucher+' '+x.status,cls:'warn'}:{txt:'Voucher raised',cls:'warn'}}return{txt:'To pay',cls:'warn'}};
+const addTok=o=>{S.seq.tok=(S.seq.tok||0)+1;const t=Object.assign({id:uid(),no:'TK-'+String(S.seq.tok).padStart(4,'0'),t:NOW(),st:'due',year:NOWY()},o);TOK().push(t);log('token.new','token',t.id,null,{kind:t.kind,amt:t.amt});notifyRole('manager','Token to pay',t.no+' · '+tokWho(t)+' · '+K(t.amt));if(t.mid)notify(t.mid,'You earned a token',K(t.amt)+' ('+({intro:'for introducing a new member',bus:'for a bus hire you brought',award:'year-end award: '+(t.cat||'')}[t.kind]||'')+'). The Accountant will pay it to your M-Pesa.','notice');return t};
+const _od=onbDone;onbDone=function(o){const was=!!o.done;_od.apply(this,arguments);if(o.done&&!was&&o.intro&&!TOK().some(t=>t.kind==='intro'&&t.ref===o.id)){addTok({kind:'intro',mid:o.intro,amt:P('tokenIntro'),ref:o.id,note:'Introduced '+lname(o.mid)})}};
+FORMS.tokVoucher=async(f,el)=>{needRole('manager');const t=TOK().find(x=>x.id===el.dataset.id);if(!t||t.st!=='due'||t.expId)throw new Error('Not available.');
+ S.seq.pv=S.seq.pv||0;const x={id:uid(),t:NOW(),cat:'Member tokens and awards',payee:tokWho(t),amt:t.amt,desc:t.no+' · '+({intro:'Introduction token',bus:'Bus referral token',award:'Award: '+(t.cat||'')}[t.kind]||'Token'),voucher:pvNo(),method:'M-Pesa',status:t.amt>P('expLimit')?'pending':'approved',by:ui.uid,sigs:[]};S.exp.push(x);t.expId=x.id;log('token.voucher','token',t.id,null,{v:x.voucher});if(x.status==='pending')notifyRole('mgmt','Voucher needs signing',x.voucher+' · '+K(x.amt));toast('Voucher '+x.voucher+' raised.'+(x.status==='pending'?' It goes to the officers to sign.':''))};
+FORMS.tokPaid=async(f,el)=>{needRole('manager');const t=TOK().find(x=>x.id===el.dataset.id),x=t&&S.exp.find(e=>e.id===t.expId);if(!t||!x)throw new Error('Raise the voucher first.');if(x.status!=='approved')throw new Error('The officers have not signed the voucher yet.');const c=String(f.code||'').trim();if(c.length<5)throw new Error('Enter the M-Pesa transaction code.');t.st='paid';t.code=c;t.paidT=NOW();t.paidBy=ui.uid;log('token.paid','token',t.id,null,{code:c});if(t.mid)notify(t.mid,'Token paid',K(t.amt)+' sent to your M-Pesa. Code '+c,'notice');toast('Recorded.')};
+/* introduction and bus tallies */
+const introTally=yr=>{const m={};TOK().filter(t=>t.kind==='intro'&&(yr==null||t.year===yr)).forEach(t=>{m[t.mid]=(m[t.mid]||0)+1});return Object.entries(m).map(([mid,n])=>({mid,n})).sort((a,b)=>b.n-a.n)};
+const busTally=yr=>{const m={};TOK().filter(t=>t.kind==='bus'&&(yr==null||t.year===yr)).forEach(t=>{const k=t.mid||('o:'+(t.name||'')+'|'+(t.phone||''));m[k]=m[k]||{who:tokWho(t),n:0,inc:0};m[k].n++;m[k].inc+=t.income||0});return Object.values(m).sort((a,b)=>b.inc-a.inc||b.n-a.n)};
+const monthTop=(yr)=>{const out=[];const end=yr===NOWY()?new Date(NOW()).getMonth():11;for(let mo=0;mo<=end;mo++){const t0=new Date(yr,mo,1).getTime(),t1=new Date(yr,mo+1,1).getTime(),m={};S.tx.filter(x=>x.t>=t0&&x.t<t1&&(x.kind==='saving'||x.kind==='share')&&x.amt>0).forEach(x=>{m[x.mid]=(m[x.mid]||0)+x.amt});const top=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];out.push({mo,name:new Date(yr,mo,1).toLocaleString('en-KE',{month:'long'}),mid:top?top[0]:null,amt:top?top[1]:0})}return out};
+const contribWins=yr=>{const w={};monthTop(yr).forEach(x=>{if(x.mid){w[x.mid]=w[x.mid]||{n:0,amt:0};w[x.mid].n++;w[x.mid].amt+=x.amt}});return Object.entries(w).map(([mid,o])=>({mid,n:o.n,amt:o.amt})).sort((a,b)=>b.n-a.n||b.amt-a.amt)};
+function busTokens(){const pct=P('tokenBusPct');BUS().bookings.forEach(b=>{if(!b.refr||b.tokId||b.tokSkip||b.status!=='done'||!(b.quote>0))return;const paid=bkPaid(b);if(paid<b.quote)return;
+ if((b.refr.mid&&(b.refr.mid===b.by||String(b.customer||'').trim().toLowerCase()===lname(b.refr.mid).trim().toLowerCase()))){b.tokSkip='own hire';return}
+ const amt=Math.round(paid*pct/100);if(amt<=0)return;const t=addTok({kind:'bus',mid:b.refr.mid||'',name:b.refr.name||'',phone:b.refr.phone||'',amt,income:paid,ref:b.id,note:b.ref+' · '+K(paid)+' received, '+pct+'%'});b.tokId=t.id})}
+{const f=FORMS.bookAdd;FORMS.bookAdd=async function(fm){const n=BUS().bookings.length;const mid=fm.refm||'',nm=String(fm.refn||'').trim(),ph=String(fm.refp||'').trim();if(mid&&nm)throw new Error('Choose a member or write an outside name, not both.');if(!mid&&nm&&ph.length<9)throw new Error('Add the phone number of the person who brought the hire.');
+ const r=await f.apply(this,arguments);const b=BUS().bookings[BUS().bookings.length-1];if(BUS().bookings.length>n&&(mid||nm)){b.refr=mid?{mid}:{name:nm,phone:ph};log('bus.referrer','bus',b.id,null,{mid:mid||'',name:nm})}return r}}
+{const a=ACT.bkStatus;ACT.bkStatus=function(){const r=a.apply(this,arguments);busTokens();return r};const p=FORMS.payAdd;FORMS.payAdd=async function(){const r=await p.apply(this,arguments);busTokens();return r}}
+const _busv34=VW.bus;
+VW.bus=()=>{let h=_busv34();if(ui.role==='manager'){const opts=members().map(u=>`<option value="${u.id}">${esc(memLbl(u))}</option>`).join('');h=h.replace('<label for="bp">Who pays</label>',`<label for="br_m">Who brought this hire? (earns a token once the hire is paid and the trip is done)</label><select id="br_m" name="refm"><option value="">Nobody</option>${opts}</select><div class="row"><div>${fld('refn','Or an outside person (name)','text')}</div><div>${fld('refp','Their phone','tel')}</div></div><label for="bp">Who pays</label>`)}return h};
+setInterval(()=>{try{if(ui.role==='manager'&&U()){const n=TOK().length;busTokens();if(TOK().length>n)save()}}catch(e){}},7000);
+/* year-end awards */
+FORMS.awardGive=async f=>{needRole('mgmt');if(!isOfficer())throw new Error('Only the executive officers record awards.');const yr=Number(f.year),amt=Math.round(Number(f.amt));if(!(yr>=2000&&yr<=NOWY()))throw new Error('Choose the year.');
+ if(yr===NOWY()&&new Date(NOW()).getMonth()<11)throw new Error('Awards are recorded at the end of the year, from December.');if(!(amt>0))throw new Error('Enter the award amount.');
+ const cat=f.cat;let mid=null,note='';if(cat==='Best brand ambassador'){const w=introTally(yr)[0];if(!w)throw new Error('Nobody introduced a member in '+yr+'.');mid=w.mid;note=w.n+' members introduced'}
+ else if(cat==='Highest monthly contributor'){const w=contribWins(yr)[0];if(!w)throw new Error('No contributions in '+yr+'.');mid=w.mid;note='Top contributor in '+w.n+' month(s), '+K(w.amt)}
+ else if(cat==='Top bus referrer'){const w=TOK().filter(t=>t.kind==='bus'&&t.year===yr&&t.mid);const m={};w.forEach(t=>{m[t.mid]=(m[t.mid]||0)+(t.income||0)});const top=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];if(!top)throw new Error('No member brought a paid bus hire in '+yr+'.');mid=top[0];note='Brought '+K(top[1])+' of hire income'}
+ else throw new Error('Choose the award.');
+ if(TOK().some(t=>t.kind==='award'&&t.year===yr&&t.cat===cat))throw new Error('That award is already recorded for '+yr+'.');
+ const t=addTok({kind:'award',mid,amt,year:yr,cat,note});resAdd({meet:'Management Committee',date:new Date(NOW()).toISOString().slice(0,10),title:cat+' '+yr+': '+lname(mid),text:K(amt)+'. '+note,minute:t.no});toast('Recorded. '+lname(mid)+' wins '+cat+'.')};
+function ambV(){const r=ui.role,yr=NOWY(),me=U(),yrs=[yr];if(TOK().some(t=>t.year===yr-1)||S.tx.some(x=>yrOfT(x.t)===yr-1))yrs.push(yr-1);
+ const intro=introTally(yr),all=introTally(),win=contribWins(yr),mt=monthTop(yr),bus=busTally(yr),mine=TOK().filter(t=>t.mid===me.id);
+ const nm=id=>esc(lname(id));
+ let h='<h1>Tokens and awards</h1>';
+ h+=card('Best brand ambassador '+yr,`<p class="small muted">Each admitted member who completes the joining steps earns the introducer a token of ${K(P('tokenIntro'))}. The tally is kept each year and for all time.</p>${table(['Rank','Member','This year','All time'],intro.map((x,i)=>tr([i+1,nm(x.mid),x.n,(all.find(a=>a.mid===x.mid)||{}).n||0])),'No introductions yet.')}`);
+ h+=card('Highest monthly contributor '+yr,`<p class="small muted">Each month the member who paid the most into savings and shares is the month's top contributor. The member with the most months wins at the end of the year.</p>${table(['Month','Top contributor','Paid in'],mt.map(x=>tr([esc(x.name),x.mid?nm(x.mid):'No contributions',x.amt?K(x.amt):''])),'')}${table(['Rank','Member','Months won','Total of those months'],win.map((x,i)=>tr([i+1,nm(x.mid),x.n,K(x.amt)])),'')}`);
+ h+=card('Top bus referrers '+yr,`<p class="small muted">A token of ${P('tokenBusPct')}% of the hire income is earned once the hire is fully paid and the trip is done.</p>${table(['Rank','Who','Hires','Income brought'],bus.map((x,i)=>tr([i+1,esc(x.who),x.n,K(x.inc)])),'No referrals yet.')}`);
+ if(r==='mgmt'&&isOfficer())h+=card('Record a year-end award',`<form data-form="awardGive"><div class="row"><div>${fld('year','Year','number','value="'+(new Date(NOW()).getMonth()<11?yr-1:yr)+'" required')}</div><div><label for="aw_c">Award</label><select id="aw_c" name="cat"><option>Best brand ambassador</option><option>Highest monthly contributor</option><option>Top bus referrer</option></select></div><div>${fld('amt','Amount (KSh)','number','min="1" required')}</div></div><button class="btn">Record the award</button></form><p class="small muted">The winner is worked out from the figures above. The award goes to the Accountant to pay and is entered in the resolution register.</p>`);
+ if(r==='member')h+=card('My tokens',table(['No','For','Amount','Status'],mine.map(t=>tr([esc(t.no),esc(t.note||t.cat||t.kind),K(t.amt),badge(tokSt(t).txt,tokSt(t).cls)])),'You have not earned a token yet.'));
+ else h+=card('All tokens',table(['No','Date','Kind','Paid to','Amount','Status',''],TOK().slice().reverse().map(t=>{const s=tokSt(t),x=t.expId&&S.exp.find(e=>e.id===t.expId);let act='';if(r==='manager'&&t.st==='due'){act=!t.expId?`<form data-form="tokVoucher" data-id="${t.id}"><button class="btn sm">Raise the voucher</button></form>`:x&&x.status==='approved'?`<form data-form="tokPaid" data-id="${t.id}" class="row"><input name="code" placeholder="M-Pesa code" aria-label="M-Pesa code"><button class="btn sm">Mark paid</button></form>`:''}return tr([esc(t.no),new Date(t.t).toLocaleDateString('en-KE'),esc({intro:'Introduction',bus:'Bus referral',award:'Award'}[t.kind]),esc(tokWho(t)),K(t.amt),badge(s.txt,s.cls),act])}),'No tokens yet.')+'<p><button class="btn sec" data-act="csv" data-a="tokens">Download as CSV</button></p>');
+ return h}
+
+/* ---------- 8. interest on savings and dividend on shares, worked out from year-end balances ---------- */
+const balTo=(mid,kind,yr)=>{const e=Math.min(new Date(yr,11,31,23,59,59).getTime(),NOW());return S.tx.filter(x=>x.mid===mid&&x.kind===kind&&x.t<=e).reduce((a,x)=>a+x.amt,0)};
+FORMS.divDeclare=async f=>{needRole('mgmt');if(!OFFICERS.includes(U().officer))throw new Error('Only the four officers can declare a dividend.');if(activeDiv())throw new Error('A dividend is already in progress.');
+ const rate=Number(f.rate),ir=Number(f.irate||0),yr=String(f.year||'').trim();if(!(rate>=0&&rate<=100)||!(ir>=0&&ir<=100)||!(rate>0||ir>0))throw new Error('Enter the dividend rate on shares and the interest rate on savings as percentages, for example 8 and 5.');if(!/^\d{4}$/.test(yr))throw new Error('Enter the year, for example 2026.');if(!String(f.ref||'').trim())throw new Error('Give the General Meeting resolution date or minute reference (By-law 29).');
+ DIVS().push({id:uid(),year:yr,rate,irate:ir,ref:f.ref.trim(),by:ui.uid,t:NOW(),st:'declared',lines:[]});log('div.declare','dividend',yr,null,{rate,irate:ir},f.ref);notifyRole('manager','Dividend and interest declared',yr+': '+rate+'% on shares, '+ir+'% on savings. Prepare the payout.');toast('Declared. The Accountant prepares the payout list.')};
+FORMS.divPrepare=async()=>{needRole('manager');const d=activeDiv();if(!d||d.st!=='declared')throw new Error('Nothing to prepare.');const yr=Number(d.year),ir=d.irate||0;
+ d.lines=S.users.filter(u=>MEMR(u)&&(balTo(u.id,'share',yr)>0||balTo(u.id,'saving',yr)>0)).map(u=>{const sh=balTo(u.id,'share',yr),sv=balTo(u.id,'saving',yr),dv=Math.round(sh*d.rate/100),it=Math.round(sv*ir/100);return{mid:u.id,shares:sh,savings:sv,div:dv,int:it,amt:dv+it,st:'ready'}}).filter(x=>x.amt>0);
+ if(!d.lines.length)throw new Error('No member has shares or savings.');d.total=d.lines.reduce((a,x)=>a+x.amt,0);d.st='prepared';d.prepBy=ui.uid;log('div.prepare','dividend',d.year,null,{total:d.total,lines:d.lines.length});notifyRole('mgmt','Payout awaits approval',d.year+' · '+K(d.total))};
+const _sign34=VW.sign;
+VW.sign=()=>{let h=_sign34();h=h.replace('<label for="dd_f">','<div class="row"><div><label for="dd_i">Interest on savings (% a year, on the year-end balance)</label><input id="dd_i" name="irate" type="number" step="0.1" min="0" value="0"></div></div><label for="dd_f">').replace('Rate (% on shares)','Dividend rate (% on shares, on the year-end balance)');return h};
+const _money34=VW.money;
+VW.money=()=>{let h=_money34();const d=activeDiv();if(!d)return h;
+ h=h.replace(new RegExp(d.rate+'% on shares · resolution'),d.rate+'% on shares'+(d.irate?' · '+d.irate+'% interest on savings':'')+' · resolution').replace('<th>Dividend</th>','<th>Interest and dividend</th>');
+ if(d.lines&&d.lines.length&&d.lines[0].div!=null)h+=card('How each payout was worked out',`<p class="small muted">Year-end balances at 31 December ${esc(d.year)}. Dividend is ${d.rate}% of shares. Interest is ${d.irate||0}% of savings.</p>`+table(['Member','Shares','Dividend','Savings','Interest','Total'],d.lines.map(x=>tr([esc(lname(x.mid)),K(x.shares),K(x.div),K(x.savings),K(x.int),'<b>'+K(x.amt)+'</b>'])),''));return h};
+
+/* ---------- 9. monthly summary for the Executive and Credit, after files are received ---------- */
+const MSUM=()=>S.msum||(S.msum={});
+function build(ym){const t0=ymStart(ym),t1=ymEnd(ym),tx=S.tx.filter(x=>x.t>=t0&&x.t<t1),sm=k=>tx.filter(x=>x.kind===k).reduce((a,x)=>a+x.amt,0),np=nplList(),bh=behind();
+ return{ym,t:NOW(),saving:sm('saving'),share:sm('share'),loanpay:sm('loanpay'),fee:sm('fee'),disb:sm('disburse'),n:tx.length,
+  docs:S.dr.filter(d=>d.period===ym).map(d=>({kind:d.kind,status:d.status,file:d.fileName||'',recv:d.recv||0,posted:Object.keys(d.posted||{}).length})),
+  income:S.inc.filter(x=>!x.void&&x.t>=t0&&x.t<t1).reduce((a,x)=>a+x.amt,0),spend:S.exp.filter(x=>x.status==='approved'&&x.t>=t0&&x.t<t1).reduce((a,x)=>a+x.amt,0),
+  behind:bh.length,behindAmt:bh.reduce((a,x)=>a+x.owed,0),npl:np.length,nplBal:np.reduce((a,x)=>a+x.l.bal,0),borrow:BORR().reduce((a,b)=>a+(b.amt-repaidOf(b)),0)}}
+function sendSummary(ym,why){const s=build(ym),o=MSUM()[ym],day=new Date(NOW()).toDateString();MSUM()[ym]=Object.assign(s,{why:why||'',lastNote:o&&o.lastNote===day?day:null});
+ if(!MSUM()[ym].lastNote){MSUM()[ym].lastNote=day;['mgmt','credit'].forEach(r=>notifyRole(r,'Monthly summary · '+ymName(ym),'Files, collections and arrears for the month are ready to read.'))}log('msum',' summary',ym,null,{why:why||''});return MSUM()[ym]}
+['drUp','drPost'].forEach(n=>{const f=FORMS[n];if(!f)return;FORMS[n]=async function(...a){const r=await f.apply(this,a);try{const d=S.dr.find(x=>x.id===(a[1]&&a[1].dataset&&a[1].dataset.id));if(d&&d.period)sendSummary(d.period,n==='drUp'?'file received':'file posted')}catch(e){}return r}});
+ACT.sendSummary=ym=>{needRole('manager');sendSummary(ym,'sent by hand');toast('Sent to the Executive and Credit.')};
+ACT.pickMs=()=>{};FORMS.pickMs=async f=>{ui.msym=f.ym||ymOf(NOW())};
+function msumV(){const ym=ui.msym||ymOf(NOW()),s=MSUM()[ym]||build(ym),saved=!!MSUM()[ym];
+ const h='<h1>Monthly summary</h1>'+card('Choose the month',`<form data-form="pickMs" class="row"><div>${fld('ym','Month','month','value="'+ym+'"')}</div><button class="btn sm">Show</button></form>${ui.role==='manager'?`<p><button class="btn" data-act="sendSummary" data-a="${ym}">Send to the Executive and Credit now</button></p>`:''}<p class="small muted">${saved?'Last updated '+fmt(s.t)+(s.why?' ('+esc(s.why)+')':'')+'.':'Not sent yet. This is the live view.'} No approval is needed. The Executive, Credit and Supervisory Committees can read it.</p>`);
+ return h+card(esc(ymName(ym)),`<div class="grid"><div><label>Savings received</label><b>${K(s.saving)}</b></div><div><label>Shares bought</label><b>${K(s.share)}</b></div><div><label>Loan repayments</label><b>${K(s.loanpay)}</b></div><div><label>Loans paid out</label><b>${K(s.disb)}</b></div><div><label>Fees</label><b>${K(s.fee)}</b></div><div><label>Other income</label><b>${K(s.income)}</b></div><div><label>Expenses paid</label><b>${K(s.spend)}</b></div></div>`)
+ +card('Payroll, bank, M-Pesa and other files',table(['File','Status','Name','Received','Lines posted'],s.docs.map(d=>tr([esc(DRK[d.kind]||d.kind),esc(d.status),esc(d.file),d.recv?fmt(d.recv):'',d.posted||''])),'No file for this month yet.'))
+ +card('Arrears and borrowing',`<p>${s.behind} loan(s) behind, arrears ${K(s.behindAmt)}. ${s.npl} non-performing loan(s), balance ${K(s.nplBal)}. External borrowing outstanding ${K(s.borrow)}.</p>`)}
+const msList=()=>Object.keys(MSUM()).sort().reverse();
+
+/* ---------- 10. external borrowing register ---------- */
+const BORR=()=>S.borr||(S.borr=[]);
+const repaidOf=b=>(b.pays||[]).reduce((a,x)=>a+x.amt,0);
+FORMS.borrAdd=async f=>{needRole('manager');const amt=Math.round(Number(f.amt));if(!String(f.lender||'').trim())throw new Error('Who lent the money?');if(!(amt>0))throw new Error('Enter the amount.');if(!f.date)throw new Error('Enter the date received.');
+ BORR().push({id:uid(),lender:f.lender.trim(),purpose:String(f.purpose||'').trim(),amt,t:new Date(f.date+'T12:00:00').getTime(),rate:Number(f.rate)||0,res:String(f.res||'').trim(),pays:[],by:ui.uid});log('borrow.new','borrowing','',null,{lender:f.lender.trim(),amt});toast('Recorded.')};
+FORMS.borrPay=async(f,el)=>{needRole('manager');const b=BORR().find(x=>x.id===el.dataset.id),amt=Math.round(Number(f.amt));if(!b)throw new Error('Not found.');if(!(amt>0)||amt>b.amt-repaidOf(b))throw new Error('Enter a repayment of up to '+K(b.amt-repaidOf(b))+'.');b.pays.push({t:NOW(),amt,ref:String(f.ref||'').trim(),by:ui.uid});log('borrow.pay','borrowing',b.id,null,{amt});toast('Recorded.')};
+function borrV(){const out=BORR().reduce((a,b)=>a+b.amt-repaidOf(b),0),ta=totalAssets(),ratio=ta>0?Math.round(out/ta*1000)/10:0;
+ return '<h1>External borrowing</h1>'+card('External borrowing to total assets',`<div class="grid"><div><label>Outstanding borrowing</label><b>${K(out)}</b></div><div><label>Total assets (from the books)</label><b>${K(ta)}</b></div><div><label>Ratio</label><b>${ratio}%</b> ${badge(ratio<=P('borrowRef')?'Within the '+P('borrowRef')+'% reference':'Above the '+P('borrowRef')+'% reference',ratio<=P('borrowRef')?'ok':'bad')}</div></div><p class="small muted">The reference limit is ${P('borrowRef')}%. The books do not yet include borrowed money, so total assets are taken as the books show them.</p>`)
+ +(ui.role==='manager'?card('Record borrowing',`<form data-form="borrAdd"><div class="row"><div>${fld('lender','Lender','text','required')}</div><div>${fld('amt','Amount (KSh)','number','min="1" required')}</div></div><div class="row"><div>${fld('date','Date received','date','required')}</div><div>${fld('rate','Interest (% a year)','number','step="0.1" min="0"')}</div></div>${fld('purpose','What it is for','text')}${fld('res','Resolution or approval reference','text')}<button class="btn">Save</button></form>`):'')
+ +card('Register',table(['Lender','For','Amount','Date','Rate','Repaid','Outstanding','Status',''],BORR().slice().reverse().map(b=>{const o=b.amt-repaidOf(b);return tr([esc(b.lender),esc(b.purpose),K(b.amt),new Date(b.t).toLocaleDateString('en-KE'),b.rate+'%',K(repaidOf(b)),K(o),badge(o>0?'Active':'Repaid',o>0?'warn':'ok'),ui.role==='manager'&&o>0?`<form data-form="borrPay" data-id="${b.id}" class="row"><input name="amt" type="number" min="1" max="${o}" placeholder="Repayment" aria-label="Repayment"><input name="ref" placeholder="Reference" aria-label="Reference"><button class="btn sm">Add</button></form>`:''])}),'No external borrowing recorded.')+'<p><button class="btn sec" data-act="csv" data-a="borrow">Download as CSV</button></p>')}
+
+/* ---------- 11. meetings, resolutions and votes ---------- */
+const MTG=()=>S.mtg||(S.mtg=[]);
+const BRD=()=>S.users.filter(u=>u.pin&&['mgmt','credit','edu','sup'].some(r=>(u.roles||[]).includes(r)));
+FORMS.mtgNew=async f=>{needRole('mgmt');if(!isOfficer())throw new Error('Only the executive officers open a meeting record.');if(!MEET.includes(f.type))throw new Error('Choose the meeting.');if(!f.date)throw new Error('Enter the date.');
+ S.seq.mtg=(S.seq.mtg||0)+1;const m={id:uid(),no:'MTG-'+new Date(f.date+'T12:00:00').getFullYear()+'-'+String(S.seq.mtg).padStart(3,'0'),type:f.type,date:f.date,place:String(f.place||'').trim(),agenda:String(f.agenda||'').trim(),present:Number(f.present)||0,apol:String(f.apol||'').trim(),items:[],by:ui.uid,t:NOW()};MTG().push(m);log('meeting.new','meeting',m.id,null,{no:m.no});ui.mtgOpen=m.id;toast('Meeting '+m.no+' recorded.')};
+FORMS.mtgItem=async(f,el)=>{needRole('mgmt');if(!isOfficer())throw new Error('Only the executive officers add items.');const m=MTG().find(x=>x.id===el.dataset.id);if(!m)throw new Error('Not found.');const txt=String(f.text||'').trim();if(txt.length<5)throw new Error('Write the resolution.');
+ m.items.push({id:uid(),text:txt,mode:f.mode==='ballot'?'ballot':'count',st:'open',votes:[],for:0,against:0,abstain:0});log('meeting.item','meeting',m.id,null,{len:txt.length});toast('Added.')};
+FORMS.mtgVote=async(f,el)=>{needRole('mgmt','credit','edu','sup');const m=MTG().find(x=>x.id===el.dataset.id),it=m&&m.items.find(x=>x.id===el.dataset.it),u=U();if(!it||it.st!=='open'||it.mode!=='ballot')throw new Error('Not open for votes.');if(!BRD().some(x=>x.id===u.id))throw new Error('Only committee members vote.');if(!['for','against','abstain'].includes(f.v))throw new Error('Choose how you vote.');
+ it.votes=it.votes.filter(x=>x.uid!==u.id);it.votes.push({uid:u.id,v:f.v,t:NOW()});log('meeting.vote','meeting',m.id,null,{item:it.id});toast('Your vote is recorded.')};
+FORMS.mtgClose=async(f,el)=>{needRole('mgmt');if(!isOfficer())throw new Error('Only the executive officers close a vote.');const m=MTG().find(x=>x.id===el.dataset.id),it=m&&m.items.find(x=>x.id===el.dataset.it);if(!it||it.st!=='open')throw new Error('Not open.');
+ if(it.mode==='count'){it.for=Math.round(Number(f.for))||0;it.against=Math.round(Number(f.against))||0;it.abstain=Math.round(Number(f.abstain))||0;if(it.for+it.against+it.abstain<1)throw new Error('Enter the votes counted.')}
+ else{it.for=it.votes.filter(x=>x.v==='for').length;it.against=it.votes.filter(x=>x.v==='against').length;it.abstain=it.votes.filter(x=>x.v==='abstain').length;if(it.for+it.against<1)throw new Error('Nobody has voted yet.')}
+ it.st=it.for>it.against?'carried':'lost';it.closeT=NOW();if(it.st==='carried'){const r=resAdd({meet:m.type,date:m.date,title:it.text.slice(0,120),text:'Carried: '+it.for+' for, '+it.against+' against, '+it.abstain+' abstained.',minute:m.no});it.resNo=r.no}
+ log('meeting.close','meeting',m.id,null,{st:it.st});notifyBoardTxt(m,it);toast(it.st==='carried'?'Carried and entered in the register.':'Not carried.')};
+const notifyBoardTxt=(m,it)=>['mgmt','credit','edu','sup','manager'].forEach(r=>notifyRole(r,'Vote result · '+m.no,(it.st==='carried'?'Carried: ':'Not carried: ')+it.text.slice(0,80)));
+ACT.mtgOpen=id=>{ui.mtgOpen=id};ACT.mtgBack=()=>{ui.mtgOpen=null};
+function mtgV(){const r=ui.role,off=r==='mgmt'&&isOfficer(),me=U(),m=MTG().find(x=>x.id===ui.mtgOpen);
+ if(m){const canV=BRD().some(x=>x.id===me.id)&&['mgmt','credit','edu','sup'].includes(r);
+  return `<button class="btn sec sm" data-act="mtgBack">← All meetings</button><h1>${esc(m.no)} · ${esc(m.type)}</h1><p class="small muted">${esc(m.date)}${m.place?' · '+esc(m.place):''} · ${m.present} present${m.apol?' · apologies: '+esc(m.apol):''}</p>${m.agenda?card('Agenda',`<p>${esc(m.agenda).replace(/\n/g,'<br>')}</p>`):''}
+  ${m.items.map((it,i)=>{const my=it.votes.find(x=>x.uid===me.id);return card('Resolution '+(i+1)+' '+badge(it.st==='open'?'Open':it.st==='carried'?'Carried':'Not carried',it.st==='carried'?'ok':it.st==='open'?'warn':'bad'),`<p>${esc(it.text)}</p>${it.st!=='open'?`<p>${it.for} for · ${it.against} against · ${it.abstain} abstained${it.resNo?' · '+esc(it.resNo):''}</p>`:it.mode==='ballot'?`<p class="small muted">Committee vote in the app: ${it.votes.length} of ${BRD().length} have voted.</p>${canV?`<form data-form="mtgVote" data-id="${m.id}" data-it="${it.id}" class="row"><button class="btn sm" name="v" value="for">For</button><button class="btn sm danger" name="v" value="against">Against</button><button class="btn sm sec" name="v" value="abstain">Abstain</button>${my?'<span class="small muted">You voted '+esc(my.v)+'. You can change it until the vote closes.</span>':''}</form>`:''}`:'<p class="small muted">Counted at the meeting. An officer enters the result.</p>'}
+   ${it.st==='open'&&off?`<form data-form="mtgClose" data-id="${m.id}" data-it="${it.id}" class="row">${it.mode==='count'?'<input name="for" type="number" min="0" placeholder="For" aria-label="For"><input name="against" type="number" min="0" placeholder="Against" aria-label="Against"><input name="abstain" type="number" min="0" placeholder="Abstain" aria-label="Abstain">':''}<button class="btn sm">Close the vote</button></form>`:''}`)}).join('')}
+  ${off?card('Add a resolution',`<form data-form="mtgItem" data-id="${m.id}"><label for="mi_t">Resolution</label><textarea id="mi_t" name="text" rows="2" required></textarea><label for="mi_m">How the vote is taken</label><select id="mi_m" name="mode"><option value="count">Counted at a general meeting (enter the numbers)</option><option value="ballot">Committee vote in the app</option></select><button class="btn">Add</button></form>`):''}`}
+ return '<h1>Meetings and votes</h1>'+(off?card('Record a meeting',`<form data-form="mtgNew"><div class="row"><div><label for="mg_t">Meeting</label><select id="mg_t" name="type">${MEET.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><div>${fld('date','Date','date','required')}</div></div><div class="row"><div>${fld('place','Place','text')}</div><div>${fld('present','Number present','number','min="0"')}</div></div>${fld('apol','Apologies','text')}<label for="mg_a">Agenda</label><textarea id="mg_a" name="agenda" rows="2"></textarea><button class="btn">Save the meeting</button></form>`):'')
+ +card('Meeting register',table(['No','Date','Meeting','Resolutions',''],MTG().slice().reverse().map(x=>tr([esc(x.no),esc(x.date),esc(x.type),x.items.length+' ('+x.items.filter(i=>i.st==='carried').length+' carried)',`<button class="btn sm sec" data-act="mtgOpen" data-a="${x.id}">Open</button>`])),'No meetings recorded.'))+'<p class="small muted">Carried resolutions are entered in the Resolutions register automatically.</p>'}
+
+/* ---------- 12. view and tab wiring ---------- */
+Object.assign(TN,{stmt:'🧾 My statement',npl:'⚠ Arrears and NPL',msum:'🗓 Monthly summary',amb:'🏆 Tokens and awards',borr:'🏦 External borrowing',meet:'🗳 Meetings and votes',export:'⬇ Reports and exports'});
+Object.assign(VW,{stmt:stmtTabV,npl:nplV,msum:msumV,amb:ambV,borr:borrV,meet:mtgV,export:exportV});
+addTab('manager','npl','money');addTab('manager','msum','books');addTab('manager','amb','bus');addTab('manager','borr','books');addTab('manager','meet','vault');addTab('manager','export','vault');
+addTab('mgmt','npl','books');addTab('mgmt','msum','books');addTab('mgmt','amb','bus');addTab('mgmt','borr','books');addTab('mgmt','meet','res');addTab('mgmt','export','vault');
+addTab('credit','npl','review');addTab('credit','msum','review');addTab('credit','amb','review');addTab('credit','borr','review');addTab('credit','meet','res');addTab('credit','export','members');
+addTab('sup','npl','portfolio');addTab('sup','msum','portfolio');addTab('sup','amb','portfolio');addTab('sup','borr','portfolio');addTab('sup','meet','res');addTab('sup','export','members');
+addTab('edu','amb','home');addTab('edu','meet','res');
+const _c34=counts;counts=()=>{const c=_c34();if(U()&&ui.role==='manager')c.npl=behind().length;return c};
+const _r34=render;render=function(){_r34.apply(this,arguments);try{document.body.classList.toggle('np',ui.view==='stmt'||ui.view==='export')}catch(e){}};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='p'&&document.body.classList.contains('np')){e.preventDefault();toast('Printing is switched off here.',true)}});
+const _vt34=VW.audit; /* the monthly summary list for the Executive's home */
+
+/* ---------- 14. developer feedback: pick by device ---------- */
+const dKey=x=>x.did||'unknown';
+const dLab=x=>x.dev?((x.dev.touch&&x.dev.w<900?'Phone or tablet':'Laptop or desktop')+' · '+x.dev.w+'×'+x.dev.h+' · '+x.dev.ua):'Device not recorded';
+ACT.fbDev=id=>{ui.fbDev=id||null};
+const _vfb34=VW.feedback;
+VW.feedback=()=>{if(ui.role!=='admin')return _vfb34();const all=S.feedback,g={};all.forEach(x=>{const k=dKey(x),o=g[k]=g[k]||{lab:dLab(x),n:0,open:0,last:0};if(x.dev&&o.lab==='Device not recorded')o.lab=dLab(x);o.n++;if(x.status!=='closed')o.open++;o.last=Math.max(o.last,x.t||0)});
+ const keys=Object.keys(g).sort((a,b)=>g[b].last-g[a].last),f=ui.fbDev&&g[ui.fbDev]?ui.fbDev:null;let h;
+ if(f){S.feedback=all.filter(x=>dKey(x)===f);try{h=_vfb34()}finally{S.feedback=all}}else h=_vfb34();
+ const bar=keys.length>1||f?card('Pick a device',`<p class="small muted">Every report and question carries the device it came from. Choose one device to see only its messages, and reply there.</p><div class="row"><button class="btn sm ${f?'sec':''}" data-act="fbDev" data-a="">All devices (${all.length})</button>${keys.map(k=>`<button class="btn sm ${f===k?'':'sec'}" data-act="fbDev" data-a="${esc(k)}">${esc(g[k].lab)} · ${g[k].n}${g[k].open?' ('+g[k].open+' open)':''}</button>`).join('')}</div>`):'';
+ return bar+h};
+try{window.CVGUIDE.BT['act:alertsOn']=['Turns on pop-up alerts on this device for new feedback.','Tap it and allow notifications when the browser asks.','You are alerted while the app is open in a tab.']}catch(e){}
+try{window.CVGUIDE.BT['act:fbDev']=['Shows the feedback from one device only.','Tap a device, or All devices.','Your reply goes back to that device.']}catch(e){}
+window.CV34={behind,nplList,memRows,build,sendSummary,busTokens,TOK,introTally,contribWins,monthTop,totalAssets,BORR,MTG};
+
+/* ---------- 13. the assistant knows the new screens and buttons ---------- */
+try{const G=window.CVGUIDE;if(G){
+ const S3=(a,b,c)=>[a,b,c];
+ Object.assign(G.SC,{stmt:S3('My statement: every deposit, share purchase, fee and loan repayment, with running balances.','Read it on screen. Savings, shares and loan balance are at the top.','Printing is switched off. Ask the Accountant if you need a copy.'),
+ npl:S3('Arrears and non-performing loans: loans that are behind, and those past the non-performing threshold in Rules.','The Accountant sends reminders. Credit, the Executive and the Accountant add follow-up notes.','Reminders go out every month while a loan stays behind, and the Accountant gets a copy.'),
+ msum:S3('Monthly summary of collections, files received, arrears and borrowing.','Choose a month. The Accountant can send it to the Executive and Credit.','No approval is needed. It updates when payroll, bank or M-Pesa files are received or posted.'),
+ amb:S3('Tokens and awards: introductions, bus referrals and year-end awards.','See the rankings. The Accountant pays tokens. The Executive records year-end awards.','The introducer token (set in Rules) is earned when a new member finishes joining. Bus tokens come after the hire is paid and the trip is done.'),
+ borr:S3('External borrowing register and the borrowing to total assets ratio.','The Accountant records each loan taken and every repayment.','The ratio is checked against the reference limit in Rules.'),
+ meet:S3('Meetings and votes: every meeting, its resolutions and the votes.','Executive officers record meetings and resolutions. Committee members vote in the app when the vote is a ballot.','Carried resolutions go into the Resolutions register by themselves.'),
+ export:S3('Reports and exports: member statements and CSV files for auditors.','Choose a member to read the statement, or download a CSV file.','Every download is recorded in the audit trail.')});
+ Object.assign(G.BT,{'act:remindLoan':S3('Sends a repayment reminder to this member.','Tap Remind now.','The member is told and you get a copy.'),'act:remindAll':S3('Sends a reminder to every member who is behind.','Tap Remind all.','Each member is told and you get a copy of each.'),
+ 'form:nplNote':S3('Adds a follow-up note to a non-performing loan.','Write what was done or agreed, then tap Add note.','The note stays on the loan for Credit, the Executive and Supervisory.'),
+ 'act:csv':S3('Downloads this report as a CSV file.','Tap the button.','The download is recorded in the audit trail.'),'form:pickStmt':S3('Shows one member statement.','Choose a member and tap Show.','You can then download it as CSV.'),
+ 'form:tokVoucher':S3('Raises the payment voucher for a token.','Tap Raise the voucher.','The officers sign it, then you record the M-Pesa code.'),'form:tokPaid':S3('Records the M-Pesa code after the token is paid.','Type the code and tap Mark paid.','The member is told the token was paid.'),
+ 'form:awardGive':S3('Records a year-end award for the winner.','Choose the year, the award and the amount.','The Accountant pays it and it is entered in the resolution register.'),
+ 'form:borrAdd':S3('Records money the society borrowed.','Fill the lender, amount, date and approval, then tap Save.','It counts in the borrowing ratio.'),'form:borrPay':S3('Records a repayment on a borrowing.','Enter the amount and a reference, then tap Add.','The outstanding amount falls.'),
+ 'form:mtgNew':S3('Records a meeting.','Choose the meeting and date, then tap Save the meeting.','You can then add resolutions.'),'form:mtgItem':S3('Adds a resolution to the meeting.','Write it and choose how the vote is taken.','Then close the vote when counting is done.'),
+ 'form:mtgVote':S3('Your vote on this resolution.','Tap For, Against or Abstain.','An officer closes the vote and the result is recorded.'),'form:mtgClose':S3('Closes the vote and records the result.','Enter the numbers counted, or just close a committee ballot.','If more voted for than against, it is carried and entered in the register.'),
+ 'act:mtgOpen':S3('Opens this meeting.','Tap Open.','You see its resolutions and votes.'),'act:mtgBack':S3('Back to the meeting list.','Tap it.','Nothing is changed.'),'act:sendSummary':S3('Sends the monthly summary to the Executive and Credit.','Tap the button.','They are told. No approval is needed.'),'form:pickMs':S3('Shows another month.','Choose the month and tap Show.','The figures change.'),
+ 'form:saccoRename':S3('Changes the society name shown in the app.','Type the name and tap Save the name.','The header and messages use the new name.')})}}catch(e){}
+})();
+
+/* ================= v13.40: files in Supabase Storage, Telegram test alert ================= */
+(()=>{
+const sb=()=>{const c=window.CVSYNC;return c&&c.st&&c.st.on&&c.api?c:null};
+const LIM=5*1024*1024;
+const isPtr=s=>typeof s==='string'&&s.startsWith('sb:');
+const clean=n=>String(n||'file').replace(/[^A-Za-z0-9._-]+/g,'_').slice(-60)||'file';
+const enc=p=>p.split('/').map(encodeURIComponent).join('/');
+async function putBlob(blob,name){const c=sb();if(!c)throw new Error('Not connected to the shared database.');
+ const d=new Date(NOW()),path=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+'/'+clean(uid())+'-'+clean(name);
+ const r=await c.api('/storage/v1/object/cv-files/'+enc(path),{method:'POST',headers:{'content-type':blob.type||'application/octet-stream','x-upsert':'false'},body:blob});
+ if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error('Could not store the file ('+r.status+(m?': '+m:'')+').')}
+ return 'sb:'+path}
+
+/* every file read for upload goes to Storage when the shared database is connected; the record keeps only a pointer */
+const _ra=readAny;
+readAny=async function(file,max,ext){const c=sb();if(!c)return _ra(file,max,ext);
+ if(!file||!file.size)throw new Error('Choose a file.');
+ if(file.size>LIM)throw new Error('Keep files under 5 MB for the trial.');
+ if(!ext.test(file.name))throw new Error('That file type is not accepted here.');
+ try{return await putBlob(file,file.name)}catch(e){if(file.size<=Math.min(max,400*1024))return _ra(file,max,ext);throw e}};
+
+/* opening a file fetches it from Storage with the device's sign-in */
+const _sbu=saveBlobUrl;
+saveBlobUrl=async function(url,name){if(!isPtr(url))return _sbu(url,name);
+ const c=sb();if(!c)throw new Error('Connect to the shared database to open this file.');
+ const r=await c.api('/storage/v1/object/authenticated/cv-files/'+enc(url.slice(3)));if(!r.ok)throw new Error('Could not open the file ('+r.status+').');
+ const b=await r.blob(),u=URL.createObjectURL(b);try{await _sbu(u,name)}finally{setTimeout(()=>URL.revokeObjectURL(u),3000)}};
+
+/* move files that are still stored inside the data */
+function inlineFiles(){const out=[],seen=new Set();(function w(o,d){if(!o||typeof o!=='object'||d>7||seen.has(o))return;seen.add(o);
+ for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'){if(k!=='shot'&&v.length>3000&&v.startsWith('data:'))out.push([o,k,v.length])}else w(v,d+1)}})(S,0);return out}
+let moving=false;
+ACT.moveFiles=async()=>{needRole('admin');if(!sb())throw new Error('Connect this device to the shared database first.');if(moving)return;
+ const list=inlineFiles();if(!list.length){toast('No files are stored inside the data.');return}
+ moving=true;let ok=0,bad=0;try{for(const [o,k] of list){try{const v=o[k],b=await(await fetch(v)).blob();o[k]=await putBlob(b,o.name||o.fileName||'file');ok++}catch(e){bad++}}}finally{moving=false}
+ log('files.move','system','',null,{ok,bad});save();toast(ok+' file(s) moved to storage.'+(bad?' '+bad+' could not be moved, try again.':''))};
+ACT.tgTest=()=>{needRole('admin');if(!sb())throw new Error('Phone alerts run on the shared database. Connect this device first.');
+ S.feedback.push({id:uid(),uid:ui.uid,role:'admin',page:'system',kind:'Test alert',test:true,ref:'TEST-'+String(NOW()).slice(-5),msgs:[{from:'system',text:'Test alert. If this reached your phone, Telegram alerts work.',t:NOW()}],status:'closed',ver:BUILD,t:NOW()});
+ log('alert.test','system','',null,null);save();toast('Test sent. Your phone should buzz within a minute.')};
+
+const _sys=VW.system;
+VW.system=()=>{const h=_sys();if(ui.role!=='admin')return h;const c=sb(),n=inlineFiles(),mb=Math.round(n.reduce((a,x)=>a+x[2],0)/1048.576)/1000;
+ return h+`<div class="card"><h3>Files and phone alerts</h3><p class="small muted">${c?'Uploaded files go to Supabase Storage (up to 5 MB each). The shared data then holds only a pointer, so the app stays fast.':'This device is not connected to the shared database, so files are kept inside the data (up to 400 KB each).'}</p>
+ <p>Files still inside the data: <b>${n.length}</b>${n.length?' (about '+mb+' MB)':''}.</p>${n.length&&c?'<p><button class="btn" data-act="moveFiles">Move them to storage</button></p>':''}
+ <h4>Telegram alerts</h4><p class="small muted">New feedback, replies from testers, assistant questions and app errors are sent to your Telegram by the server, even when nobody has the app open. Set it up once with the alerts script in Supabase, then test it here.</p><p><button class="btn sec" data-act="tgTest">Send a test alert</button></p></div>`};
+try{const G=window.CVGUIDE;if(G)Object.assign(G.BT,{'act:moveFiles':['Moves uploaded files out of the shared data into Supabase Storage.','Tap it once while connected.','Files open as before, and the app gets lighter.'],'act:tgTest':['Sends a test alert to your Telegram.','Tap it.','Your phone should buzz within a minute. If it does not, check the alerts script in Supabase.']})}catch(e){}
+window.CV35={inlineFiles,putBlob,isPtr};
+})();
+
 </script>
 </body>
 </html>
