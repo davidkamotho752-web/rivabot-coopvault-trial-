@@ -89,7 +89,7 @@ body{padding-bottom:130px}
 'use strict';
 /* CoopVault v13 · Stage 1 — rules, roles, access, footprints, two-step login.
    Browser-only trial: data lives in THIS browser. Use test data only. */
-const BUILD='v13.40 · Files in Supabase Storage, Telegram alerts, Sokomoto, statements, reminders, NPL, tokens, interest and dividends, meetings, borrowing · 17 Dec 2026', KEY='coopvault_v13';
+const BUILD='v13.41 · Banner shows the version only, Files in Supabase Storage, Telegram alerts, Sokomoto, statements, reminders, NPL, tokens, interest and dividends, meetings, borrowing · 18 Dec 2026', KEY='coopvault_v13';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;
@@ -2423,7 +2423,7 @@ let last=Date.now();
 function startSession(){last=Date.now();try{sessionStorage.setItem('cv13s',JSON.stringify({uid:ui.uid,role:ui.role}))}catch(e){}}
 function base(){
  if(ui.uid&&!U()){ui.uid=null;ui.role=null}
- const strip=$('#strip');strip.textContent='Trial build '+BUILD+' · trial data is shared with testers · use test data only';
+ const strip=$('#strip');strip.textContent='Trial build '+String(BUILD).split(' ·')[0];
  const app=$('#app'),hd=$('#hd'),nv=$('#nv');
  if(!S.setup&&!ui.auth){hd.innerHTML='<b>CoopVault</b>';nv.innerHTML='';app.innerHTML=setupHTML();return}
  if(!ui.uid){hd.innerHTML=`<b>CoopVault</b><small>${esc(S.sacco.name||'')}</small>`;nv.innerHTML='';
